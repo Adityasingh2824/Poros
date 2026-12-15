@@ -1,5 +1,5 @@
 .next/
-.vercel/
+.vercel
 out/
 node_modules/
 tmp/

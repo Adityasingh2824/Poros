@@ -1,5 +1,7 @@
 # Poros
 
+[Open the live demo](https://poros-seven.vercel.app/)
+
 An illustrated, interactive trip planner built with Next.js, TypeScript, React, CSS, SVG and Web Audio. All artwork, fonts, environmental tracks and example tours are served locally.
 
 [Watch the journey with sound](docs/previews/poros-journey.mp4) / [Desktop](docs/previews/desktop.webp) / [Tablet](docs/previews/tablet.webp) / [Phone](docs/previews/mobile.webp)

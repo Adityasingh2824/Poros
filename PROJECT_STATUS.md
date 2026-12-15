@@ -4,11 +4,15 @@ Updated 15 December 2026
 
 ## Current state
 
-Poros is a front-end demonstration. The optimized Next.js build passed, and the browser checks ran against the local production server on 15 December 2026. Source and previews belong in [the Poros repository](https://github.com/Adityasingh2824/Poros). The deployment target is Vercel.
+The [Poros demo](https://poros-seven.vercel.app/) is live on Vercel. The [GitHub repository](https://github.com/Adityasingh2824/Poros) contains the source, media, tests and previews on `main`. The site uses sample travel data and stores trip drafts in the visitor's browser.
+
+The [first production build](https://vercel.com/aditya-singhs-projects-b64c1d72/poros/7GV4mXsn5qRXJFRYLRkUNdSewjuJ) deployed [commit 5353926](https://github.com/Adityasingh2824/Poros/commit/5353926210dddc30f5af49b32f424af34e3bff89) on 15 December 2026. The public homepage, boat illustration, ocean track and Japan narration all returned HTTP 200 without authentication.
 
 [Watch the journey with sound](docs/previews/poros-journey.mp4) / [Desktop](docs/previews/desktop.webp) / [Tablet](docs/previews/tablet.webp) / [Phone](docs/previews/mobile.webp)
 
 ## Latest changes
+
+The live deployment passed the desktop and mobile browser checks, including the planner, itinerary, pricing, touch gestures, ocean playback, guide volume changes and native audio fallback. Automated accessibility checks reported no violations on the tested page.
 
 - The boat leaves from the center of the harbor and sails between the [planning form and the island](docs/previews/planner.webp). The [map and day plan](docs/previews/itinerary.webp) now sit on opposite sides of the water. On phones the boat slows between panels, passing beside long forms to keep the controls clear.
 - The island, documents, map, phone and trip pass move into place at different rates as you scroll. Scroll back to reverse them. The harbor changes from daylight to dusk as the boat docks. Reduced motion keeps the panels still.
