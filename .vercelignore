@@ -1,0 +1,12 @@
+.next/
+.git/
+node_modules/
+out/
+tmp/
+.env*
+*.tsbuildinfo
+*.log
+docs/
+scripts/
+tests/
+*.md

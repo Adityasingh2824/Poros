@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 288">
+  <defs>
+    <linearGradient id="hull" x2="0" y2="1"><stop stop-color="#ff5c37"/><stop offset="1" stop-color="#df3823"/></linearGradient>
+  </defs>
+  <path fill="#06254d" d="M111 3C203 34 266 85 282 181Q209 185 109 228C157 164 162 70 111 3Z"/>
+  <path fill="#00858f" d="M11 234Q104 139 126 56Q154 133 101 226Q69 216 11 234Z"/>
+  <path fill="url(#hull)" d="M2 240C53 258 184 235 299 185Q260 234 228 264C212 282 138 286 64 284C27 283 6 266 2 240Z"/>
+</svg>
