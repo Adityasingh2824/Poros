@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1472 860" width="1472" height="860" role="img" aria-labelledby="name description">
+  <title id="name">Poros global trip planner proposal</title>
+  <desc id="description">Two successive screens shown together. A fictional solo traveler leaves São Paulo for Nairobi via Doha and chooses a Portuguese passport and Canadian residence separately. No visa result is shown.</desc>
+  <defs>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#efffff" stop-opacity=".84"/><stop offset=".55" stop-color="#d7fff9" stop-opacity=".27"/><stop offset="1" stop-color="#00b5b9" stop-opacity=".05"/>
+    </linearGradient>
+    <style>
+      text {font-family:"Segoe UI",Arial,sans-serif;fill:#0c334e;font-size:18px}
+      .display {font-weight:750;font-size:51px;letter-spacing:-2px}
+      .headline {font-size:27px;letter-spacing:-.7px;font-weight:700}
+      .copy {fill:#16475a;font-size:20px}
+      .label {font-size:15px;font-weight:600;fill:#345669}
+      .field {fill:#fcfeff;stroke:#b1c8ce;stroke-width:1.2}
+      .hint {font-size:16px;fill:#4b6878}
+      .link {font-size:16px;font-weight:600;fill:#086469}
+      .control {font-weight:700;font-size:18px;text-anchor:middle}
+      .ink {fill:none;stroke:#12465f;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <path id="down" class="ink" d="M0 0l6 6 6-6"/>
+    <g id="pin" class="ink"><path d="M0 9C-1 8-8 2-8-3A8 8 0 1 1 8-3C8 2 1 8 0 9Z"/><circle cy="-3" r="2.5"/></g>
+    <g id="back" class="ink"><path d="M14 0H0m6-6L0 0l6 6"/></g>
+    <g id="calendar" class="ink"><rect x="-9" y="-8" width="18" height="17" rx="3"/><path d="M-5-11v5m10-5v5M-9-2H9"/></g>
+    <g id="plane" class="ink"><path d="M-9 2L-1-2V-8Q0-12 2-8V-2L10 2V4L2 2V7L5 9V10L1 9L-3 10V9L-1 7V2L-9 4Z"/></g>
+    <g id="flag" class="ink"><path d="M-5 9V-9M-5-8Q-2-10 2-8T9-8V1Q6 3 2 1T-5 1"/></g>
+    <g id="sheet">
+      <rect y="6" width="470" height="668" rx="21" fill="#125977" opacity=".13"/>
+      <rect width="470" height="668" rx="21" fill="white"/>
+    </g>
+    <g id="cell"><rect class="field" width="402" height="52" rx="10"/></g>
+    <g id="picker"><use xlink:href="#cell"/><use xlink:href="#down" x="370" y="23"/></g>
+  </defs>
+
+  <rect width="1472" height="860" fill="#8de4e2"/>
+  <image xlink:href="../public/art/sea.webp" x="0" y="76" width="1472" height="784" preserveAspectRatio="xMidYMid slice"/>
+  <rect y="76" width="1472" height="784" fill="url(#sun)"/>
+  <rect width="1472" height="76" fill="#fff"/>
+  <image xlink:href="../public/mark.svg" x="48" y="15" width="47" height="45"/>
+  <text x="103" y="52" style="font-size:39px;font-weight:750;letter-spacing:-2px">Poros</text>
+  <path d="M236 24V53" stroke="#bdd7df"/>
+  <text x="260" y="46" style="font-weight:600;font-size:20px">Global trip planner</text>
+  <text x="1420" y="46" text-anchor="end" class="hint">Design proposal / Two successive screens of a fictional trip</text>
+
+  <text class="display" x="48" y="219">From anywhere</text>
+  <text class="display" x="48" y="274">to anywhere.</text>
+  <path d="M118 290C200 274 305 278 338 286C262 281 196 289 121 295Z" fill="#ff704d"/>
+  <text x="50" y="352" class="copy">Start with the route. Each traveler</text>
+  <text x="50" y="381" class="copy">can add their own passport details</text>
+  <text x="50" y="410" class="copy">and country of residence.</text>
+  <image xlink:href="../public/art/islands.webp" x="3" y="442" width="414" height="276"/>
+  <path d="M-12 799C80 799 143 730 268 774" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="11 12" stroke-linecap="round" opacity=".93"/>
+  <ellipse cx="321" cy="780" rx="91" ry="7" fill="#0e7280" opacity=".24"/>
+  <image xlink:href="../public/art/boat.webp" x="244" y="670" width="166" height="111"/>
+
+  <g transform="translate(442 132)">
+    <use xlink:href="#sheet"/>
+    <text x="34" y="46" class="link">Your route</text>
+    <text x="436" y="46" text-anchor="end" class="link">I'm flexible</text>
+    <text x="34" y="92" class="headline">Where are you heading?</text>
+    <text x="34" y="121" class="hint">Search by city, airport or country.</text>
+    <g transform="translate(34 169)">
+      <text y="-11" class="label">Leaving from</text>
+      <use xlink:href="#cell"/><use xlink:href="#pin" x="25" y="27"/>
+      <text x="49" y="33">São Paulo, Brazil</text>
+    </g>
+    <g transform="translate(34 262)">
+      <text y="-11" class="label">Stop on the way</text>
+      <use xlink:href="#cell"/><use xlink:href="#plane" x="25" y="27" transform="rotate(34 25 27)"/>
+      <text x="49" y="33">Doha, Qatar</text>
+      <path class="ink" d="M371 20l12 12m-12 0l12-12"/>
+    </g>
+    <g transform="translate(34 355)">
+      <text y="-11" class="label">Going to</text>
+      <use xlink:href="#cell"/><use xlink:href="#flag" x="25" y="26"/>
+      <text x="49" y="33">Nairobi, Kenya</text>
+    </g>
+    <path class="ink" d="M35 434h14m-7-7v14"/>
+    <text x="60" y="440" class="link">Add a stop</text>
+    <path class="ink" d="M329 430h18l-5-5m5 13h-18l5 5"/>
+    <text x="436" y="440" text-anchor="end" class="link">Swap route</text>
+    <g transform="translate(34 487)">
+      <text y="-11" class="label">Travel dates</text>
+      <rect class="field" width="238" height="52" rx="10"/>
+      <use xlink:href="#calendar" x="24" y="26"/>
+      <text x="47" y="33">12–19 May 2027</text>
+      <text x="252" y="-11" class="label">Travelers</text>
+      <rect x="252" width="150" height="52" class="field" rx="10"/>
+      <path class="ink" d="M273 26h12m85 0h12m-6-6v12"/>
+      <text x="327" y="33" text-anchor="middle">1</text>
+    </g>
+    <text x="34" y="570" class="hint">US$2,500 budget / Relaxed pace</text>
+    <text x="436" y="570" class="link" text-anchor="end">Edit</text>
+    <rect x="34" y="590" rx="26" width="402" height="52" fill="#103d55"/>
+    <text x="235" y="623" class="control" style="fill:white">Continue</text>
+  </g>
+
+  <g transform="translate(946 132)">
+    <use xlink:href="#sheet"/>
+    <use xlink:href="#back" x="34" y="40"/>
+    <text x="59" y="46" class="link">Edit route</text>
+    <text x="436" y="46" class="hint" text-anchor="end">São Paulo to Nairobi</text>
+    <text x="34" y="92" class="headline">Which passport will you use?</text>
+    <text x="34" y="121" class="hint">Your entry steps depend on your own details.</text>
+    <g transform="translate(34 169)">
+      <text y="-11" class="label">Passport issuing country or territory</text>
+      <use xlink:href="#picker"/><text x="18" y="33">Portugal</text>
+    </g>
+    <g transform="translate(34 262)">
+      <text y="-11" class="label">Passport type</text>
+      <use xlink:href="#picker"/><text x="18" y="33">Ordinary passport</text>
+    </g>
+    <g transform="translate(34 355)">
+      <text y="-11" class="label">Country of residence</text>
+      <use xlink:href="#picker"/><text x="18" y="33">Canada</text>
+    </g>
+    <g transform="translate(34 448)">
+      <text y="-11" class="label">Reason for travel</text>
+      <use xlink:href="#picker"/><text x="18" y="33">Visiting family</text>
+    </g>
+    <text x="34" y="542" class="hint">Your preview is free. You can explore entry</text>
+    <text x="34" y="566" class="hint">steps without uploading your passport.</text>
+    <rect x="34" y="590" width="402" height="52" rx="26" fill="#ff7958"/>
+    <text x="235" y="623" class="control" style="fill:#08283c">Preview my trip</text>
+  </g>
+</svg>

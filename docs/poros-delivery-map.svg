@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 868" width="1320" height="868" role="img" aria-labelledby="title desc">
+  <title id="title">Poros engineering roadmap</title>
+  <desc id="desc">Begin with a fictional form, private trips and the paid pass. Three parallel tracks cover visa processing, travel planning and help during the trip. All three meet in a launch rehearsal. Partner verification starts with the first milestone.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 6">
+      <path d="M0 0L7 3L0 6Z" fill="#157878"/>
+    </marker>
+    <g id="sail">
+      <path fill="#06254d" d="M111 3C203 34 266 85 282 181Q209 185 109 228C157 164 162 70 111 3Z"/>
+      <path fill="#00858f" d="M11 234Q104 139 126 56Q154 133 101 226Q69 216 11 234Z"/>
+      <path fill="#ff6645" d="M2 240C53 258 184 235 299 185Q260 234 228 264C212 282 138 286 64 284C27 283 6 266 2 240Z"/>
+    </g>
+    <style>
+      text { font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif; fill: #103d55; }
+      .heading { font-size: 36px; font-weight: 700; letter-spacing: -1px; }
+      .intro { font-size: 19px; fill: #456479; }
+      .top { font-size: 23px; font-weight: 700; fill: white; }
+      .light { font-size: 18px; fill: #d5f4f8; }
+      .n { font-size: 18px; font-weight: 700; text-anchor: middle; fill: #103d55; }
+      .section { font-size: 17px; font-weight: 700; letter-spacing: 1.5px; fill: #106663; }
+      .label { font-size: 22px; font-weight: 700; }
+      .note { font-size: 18px; fill: #365a6c; }
+      .line { stroke: #157878; stroke-width: 2.5; fill: none; stroke-linejoin: round; }
+    </style>
+  </defs>
+  <path fill="#fff" d="M0 0H1320V868H0Z"/>
+  <use href="#sail" transform="translate(42 29) scale(.218)"/>
+  <text class="heading" x="129" y="65">Poros engineering roadmap</text>
+  <text class="intro" x="130" y="99">Start partner verification alongside the first test. Keep live actions off until each service is ready.</text>
+  <g fill="#103d55">
+    <rect x="44" y="139" width="376" height="126" rx="12"/>
+    <rect x="472" y="139" width="376" height="126" rx="12"/>
+    <rect x="900" y="139" width="376" height="126" rx="12"/>
+  </g>
+  <g fill="#ffd05a">
+    <circle cx="81" cy="178" r="18"/><circle cx="509" cy="178" r="18"/><circle cx="937" cy="178" r="18"/>
+  </g>
+  <g class="n">
+    <text x="81" y="184">1</text><text x="509" y="184">2</text><text x="937" y="184">3</text>
+  </g>
+  <text class="top" x="112" y="186">Prove form filling</text>
+  <text class="light" x="66" y="222">Two fictional travelers, one</text>
+  <text class="light" x="66" y="245">conflict and a corrected draft</text>
+  <text class="top" x="540" y="186">Protect each case</text>
+  <text class="light" x="494" y="222">Private accounts, permissions</text>
+  <text class="light" x="494" y="245">and saved progress</text>
+  <text class="top" x="968" y="186">Preview and pass</text>
+  <text class="light" x="922" y="222">Check available services, then</text>
+  <text class="light" x="922" y="245">test checkout and refunds</text>
+  <g class="line" marker-end="url(#arrow)">
+    <path d="M426 202H464"/><path d="M854 202H892"/>
+    <path d="M1088 265V302H232V339"/><path d="M660 302V339"/><path d="M1088 302V339"/>
+  </g>
+  <rect x="44" y="348" width="1232" height="306" rx="14" fill="#eaf8f8"/>
+  <path d="M446 369V630M874 369V630" stroke="#b7dcde" stroke-width="2"/>
+  <text class="section" x="70" y="390">VISA SERVICE</text>
+  <text class="section" x="488" y="390">TRIP PLANNING</text>
+  <text class="section" x="908" y="390">ONGOING SUPPORT</text>
+  <g fill="#94e4d9">
+    <circle cx="88" cy="436" r="18"/><circle cx="88" cy="554" r="18"/>
+    <circle cx="506" cy="436" r="18"/><circle cx="506" cy="554" r="18"/>
+    <circle cx="926" cy="436" r="18"/>
+  </g>
+  <g class="n">
+    <text x="88" y="442">4</text><text x="88" y="560">5</text>
+    <text x="506" y="442">6</text><text x="506" y="560">7</text>
+    <text x="926" y="442">8</text>
+  </g>
+  <g class="line" marker-end="url(#arrow)">
+    <path d="M88 462V526"/><path d="M506 462V526"/>
+  </g>
+  <text class="label" x="119" y="443">Specialist review</text>
+  <text class="note" x="119" y="477">Check documents and</text>
+  <text class="note" x="119" y="501">resolve discrepancies.</text>
+  <text class="label" x="119" y="561">Filing and tracking</text>
+  <text class="note" x="119" y="595">Confirm filing, appointments</text>
+  <text class="note" x="119" y="619">and the official outcome.</text>
+  <text class="label" x="537" y="443">Daily itinerary</text>
+  <text class="note" x="537" y="477">Build routes, costs and</text>
+  <text class="note" x="537" y="501">local guidance into each day.</text>
+  <text class="label" x="537" y="561">Group bookings</text>
+  <text class="note" x="537" y="595">Connect flights and hotels.</text>
+  <text class="note" x="537" y="619">Respect each person's limits.</text>
+  <text class="label" x="957" y="443">Proactive assistance</text>
+  <text class="note" x="957" y="477">Watch for visa deadlines,</text>
+  <text class="note" x="957" y="501">weather and booking changes.</text>
+  <text class="note" x="957" y="545">Update flexible activities.</text>
+  <text class="note" x="957" y="569">Keep tasks in the inbox.</text>
+  <text class="note" x="957" y="593">Send alerts by email and</text>
+  <text class="note" x="957" y="617">WhatsApp with permission.</text>
+  <path class="line" d="M232 654V691H1088V654"/>
+  <path class="line" marker-end="url(#arrow)" d="M660 654V727"/>
+  <rect x="44" y="736" width="1232" height="101" rx="12" fill="#103d55"/>
+  <circle cx="89" cy="786" r="22" fill="#ff936e"/>
+  <text class="n" x="89" y="792">9</text>
+  <text class="top" x="134" y="778">Rehearse the service and release verified capabilities</text>
+  <text class="light" x="134" y="811">Check privacy, approvals, provider receipts and recovery before enabling live actions.</text>
+</svg>

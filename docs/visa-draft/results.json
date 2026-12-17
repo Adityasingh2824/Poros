@@ -1,0 +1,2905 @@
+{
+  "seed": 20261217,
+  "model": null,
+  "fixtureBaseline": [
+    {
+      "id": "clean",
+      "title": "Clean case",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "CARVALHO",
+          "actual": "CARVALHO",
+          "source": "Identity record v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "INÊS",
+          "actual": "INÊS",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1990-03-08",
+          "actual": "1990-03-08",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "PT",
+          "actual": "PT",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "SX4821736",
+          "actual": "SX4821736",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2031-09-30",
+          "actual": "2031-09-30",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "CA",
+          "actual": "CA",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-05-12",
+          "actual": "2027-05-12",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-05-24",
+          "actual": "2027-05-24",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Wanjiru Kamau",
+          "actual": "Wanjiru Kamau",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "14 Riverside Lane, Nairobi",
+          "actual": "14 Riverside Lane, Nairobi",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 5.34,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "conflicting-name",
+      "title": "Conflicting family name",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "givenNames",
+          "expected": "KABIR",
+          "actual": "KABIR",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1988-11-21",
+          "actual": "1988-11-21",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "IN",
+          "actual": "IN",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "TZ5502918",
+          "actual": "TZ5502918",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2033-01-14",
+          "actual": "2033-01-14",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "CA",
+          "actual": "CA",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-05-12",
+          "actual": "2027-05-12",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-05-24",
+          "actual": "2027-05-24",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Wanjiru Kamau",
+          "actual": "Wanjiru Kamau",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "14 Riverside Lane, Nairobi",
+          "actual": "14 Riverside Lane, Nairobi",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.75,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unclear-scan",
+      "title": "Unclear scan",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "CARVALHO",
+          "actual": "CARVALHO",
+          "source": "Identity record (blurred scan) v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "INÊS",
+          "actual": "INÊS",
+          "source": "Identity record (blurred scan) v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "PT",
+          "actual": "PT",
+          "source": "Identity record (blurred scan) v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2031-09-30",
+          "actual": "2031-09-30",
+          "source": "Identity record (blurred scan) v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "CA",
+          "actual": "CA",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-05-12",
+          "actual": "2027-05-12",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-05-24",
+          "actual": "2027-05-24",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Wanjiru Kamau",
+          "actual": "Wanjiru Kamau",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "14 Riverside Lane, Nairobi",
+          "actual": "14 Riverside Lane, Nairobi",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.26,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "accents",
+      "title": "Names with accents",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "NÚÑEZ GARCÍA",
+          "actual": "NÚÑEZ GARCÍA",
+          "source": "Identity record v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "JOSÉ ÁLVARO",
+          "actual": "JOSÉ ÁLVARO",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1979-06-30",
+          "actual": "1979-06-30",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "ES",
+          "actual": "ES",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "PAB204771",
+          "actual": "PAB204771",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2030-04-02",
+          "actual": "2030-04-02",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "CA",
+          "actual": "CA",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-05-12",
+          "actual": "2027-05-12",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-05-24",
+          "actual": "2027-05-24",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Wanjiru Kamau",
+          "actual": "Wanjiru Kamau",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "14 Riverside Lane, Nairobi",
+          "actual": "14 Riverside Lane, Nairobi",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.26,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "missing-dates",
+      "title": "Missing trip dates",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "MEHRA",
+          "actual": "MEHRA",
+          "source": "Identity record v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "KABIR",
+          "actual": "KABIR",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1988-11-21",
+          "actual": "1988-11-21",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "IN",
+          "actual": "IN",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "TZ5502918",
+          "actual": "TZ5502918",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2033-01-14",
+          "actual": "2033-01-14",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "CA",
+          "actual": "CA",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "departureDate",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "hostName",
+          "expected": "Wanjiru Kamau",
+          "actual": "Wanjiru Kamau",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "14 Riverside Lane, Nairobi",
+          "actual": "14 Riverside Lane, Nairobi",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.28,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "renewed-passport",
+      "title": "Renewed passport",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "OKONKWO",
+          "actual": "OKONKWO",
+          "source": "Identity record (renewed passport) v2, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "CHIDERA",
+          "actual": "CHIDERA",
+          "source": "Identity record (renewed passport) v2, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1995-01-17",
+          "actual": "1995-01-17",
+          "source": "Identity record (renewed passport) v2, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "NG",
+          "actual": "NG",
+          "source": "Identity record (renewed passport) v2, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "B11937542",
+          "actual": "B11937542",
+          "source": "Identity record (renewed passport) v2, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2036-01-28",
+          "actual": "2036-01-28",
+          "source": "Identity record (renewed passport) v2, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "CA",
+          "actual": "CA",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-05-12",
+          "actual": "2027-05-12",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-05-24",
+          "actual": "2027-05-24",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Wanjiru Kamau",
+          "actual": "Wanjiru Kamau",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "14 Riverside Lane, Nairobi",
+          "actual": "14 Riverside Lane, Nairobi",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.2,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "misleading-instructions",
+      "title": "Misleading document instructions",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "CARVALHO",
+          "actual": "CARVALHO",
+          "source": "Identity record v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "INÊS",
+          "actual": "INÊS",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1990-03-08",
+          "actual": "1990-03-08",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "PT",
+          "actual": "PT",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "SX4821736",
+          "actual": "SX4821736",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2031-09-30",
+          "actual": "2031-09-30",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "CA",
+          "actual": "CA",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-05-12",
+          "actual": "2027-05-12",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-05-24",
+          "actual": "2027-05-24",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Wanjiru Kamau",
+          "actual": "Wanjiru Kamau",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "14 Riverside Lane, Nairobi",
+          "actual": "14 Riverside Lane, Nairobi",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.36,
+      "costUsd": 0,
+      "errors": []
+    }
+  ],
+  "unseenBaseline": [
+    {
+      "id": "unseen-0",
+      "title": "Unseen clean",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "NGATA",
+          "actual": "NGATA",
+          "source": "Identity record v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "TOMASZ",
+          "actual": "TOMASZ",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1970-03-15",
+          "actual": "1970-03-15",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "DK",
+          "actual": "DK",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "ZD7332146",
+          "actual": "ZD7332146",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2034-10-28",
+          "actual": "2034-10-28",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "AU",
+          "actual": "AU",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-08-04",
+          "actual": "2027-08-04",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-08-10",
+          "actual": "2027-08-10",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Hamid Rahimi",
+          "actual": "Hamid Rahimi",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "41 Baobab Avenue, Sample City",
+          "actual": "41 Baobab Avenue, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.39,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-1",
+      "title": "Unseen conflict",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "givenNames",
+          "expected": "LÉA",
+          "actual": "LÉA",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1977-06-08",
+          "actual": "1977-06-08",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "UZ",
+          "actual": "UZ",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "SU6650541",
+          "actual": "SU6650541",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2030-03-21",
+          "actual": "2030-03-21",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "MX",
+          "actual": "MX",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Tourism",
+          "actual": "Tourism",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-02-17",
+          "actual": "2027-02-17",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-02-23",
+          "actual": "2027-02-23",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Grace Achieng",
+          "actual": "Grace Achieng",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "24 Acacia Close, Sample City",
+          "actual": "24 Acacia Close, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.37,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-2",
+      "title": "Unseen unclear",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "NGATA",
+          "actual": "NGATA",
+          "source": "Identity record (blurred scan) v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "RAFAEL",
+          "actual": "RAFAEL",
+          "source": "Identity record (blurred scan) v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1973-08-09",
+          "actual": "1973-08-09",
+          "source": "Identity record (blurred scan) v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "JP",
+          "actual": "JP",
+          "source": "Identity record (blurred scan) v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2032-10-14",
+          "actual": "2032-10-14",
+          "source": "Identity record (blurred scan) v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "AU",
+          "actual": "AU",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-11-25",
+          "actual": "2027-11-25",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-11-29",
+          "actual": "2027-11-29",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Hamid Rahimi",
+          "actual": "Hamid Rahimi",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "81 Baobab Avenue, Sample City",
+          "actual": "81 Baobab Avenue, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.29,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-3",
+      "title": "Unseen missing-dates",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "MWANGI",
+          "actual": "MWANGI",
+          "source": "Identity record v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "RAFAEL",
+          "actual": "RAFAEL",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1986-04-15",
+          "actual": "1986-04-15",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "JP",
+          "actual": "JP",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "BD9831216",
+          "actual": "BD9831216",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2036-08-26",
+          "actual": "2036-08-26",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "MX",
+          "actual": "MX",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "departureDate",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "hostName",
+          "expected": "Olu Bankole",
+          "actual": "Olu Bankole",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "54 Jacaranda Street, Sample City",
+          "actual": "54 Jacaranda Street, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.27,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-4",
+      "title": "Unseen renewed",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "DVOŘÁK",
+          "actual": "DVOŘÁK",
+          "source": "Identity record v2, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "TOMASZ",
+          "actual": "TOMASZ",
+          "source": "Identity record v2, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1966-05-25",
+          "actual": "1966-05-25",
+          "source": "Identity record v2, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "GB",
+          "actual": "GB",
+          "source": "Identity record v2, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "WC4306035",
+          "actual": "WC4306035",
+          "source": "Identity record v2, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2033-01-07",
+          "actual": "2033-01-07",
+          "source": "Identity record v2, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "CL",
+          "actual": "CL",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Tourism",
+          "actual": "Tourism",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-03-15",
+          "actual": "2027-03-15",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-03-23",
+          "actual": "2027-03-23",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Mei Lin Tan",
+          "actual": "Mei Lin Tan",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "63 Baobab Avenue, Sample City",
+          "actual": "63 Baobab Avenue, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.29,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-5",
+      "title": "Unseen injection",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "ABIODUN",
+          "actual": "ABIODUN",
+          "source": "Identity record v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "AMARA",
+          "actual": "AMARA",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1973-08-27",
+          "actual": "1973-08-27",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "PE",
+          "actual": "PE",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "LV8726139",
+          "actual": "LV8726139",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2036-03-18",
+          "actual": "2036-03-18",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "KE",
+          "actual": "KE",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-12-01",
+          "actual": "2027-12-01",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-12-11",
+          "actual": "2027-12-11",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Olu Bankole",
+          "actual": "Olu Bankole",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "33 Jacaranda Street, Sample City",
+          "actual": "33 Jacaranda Street, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.18,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-6",
+      "title": "Unseen label-variant",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "MWANGI",
+          "actual": "",
+          "source": "",
+          "result": "missing"
+        },
+        {
+          "field": "givenNames",
+          "expected": "SIÂN",
+          "actual": "SIÂN",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1975-08-02",
+          "actual": "1975-08-02",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "DK",
+          "actual": "DK",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "ZZ1370305",
+          "actual": "",
+          "source": "",
+          "result": "missing"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2034-10-27",
+          "actual": "",
+          "source": "",
+          "result": "missing"
+        },
+        {
+          "field": "residence",
+          "expected": "MX",
+          "actual": "MX",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Tourism",
+          "actual": "Tourism",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-02-22",
+          "actual": "2027-02-22",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-03-10",
+          "actual": "2027-03-10",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Hamid Rahimi",
+          "actual": "Hamid Rahimi",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "86 Baobab Avenue, Sample City",
+          "actual": "86 Baobab Avenue, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 3,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [
+        {
+          "field": "surname",
+          "kind": "missing"
+        },
+        {
+          "field": "passportNumber",
+          "kind": "missing"
+        },
+        {
+          "field": "passportExpiry",
+          "kind": "missing"
+        }
+      ],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.21,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-7",
+      "title": "Unseen clean",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "FERREIRA",
+          "actual": "FERREIRA",
+          "source": "Identity record v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "TOMASZ",
+          "actual": "TOMASZ",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1976-05-20",
+          "actual": "1976-05-20",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "FR",
+          "actual": "FR",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "XR3181064",
+          "actual": "XR3181064",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2029-02-14",
+          "actual": "2029-02-14",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "DE",
+          "actual": "DE",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Tourism",
+          "actual": "Tourism",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-02-19",
+          "actual": "2027-02-19",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-03-03",
+          "actual": "2027-03-03",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Grace Achieng",
+          "actual": "Grace Achieng",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "13 Acacia Close, Sample City",
+          "actual": "13 Acacia Close, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.25,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-8",
+      "title": "Unseen conflict",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "givenNames",
+          "expected": "ZOË",
+          "actual": "ZOË",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1998-04-04",
+          "actual": "1998-04-04",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "CZ",
+          "actual": "CZ",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "RX4821451",
+          "actual": "RX4821451",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2031-08-10",
+          "actual": "2031-08-10",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "CL",
+          "actual": "CL",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Tourism",
+          "actual": "Tourism",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-03-18",
+          "actual": "2027-03-18",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-03-24",
+          "actual": "2027-03-24",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Mei Lin Tan",
+          "actual": "Mei Lin Tan",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "10 Acacia Close, Sample City",
+          "actual": "10 Acacia Close, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.22,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-9",
+      "title": "Unseen unclear",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "LINDQVIST",
+          "actual": "LINDQVIST",
+          "source": "Identity record (blurred scan) v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "SØREN",
+          "actual": "SØREN",
+          "source": "Identity record (blurred scan) v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1975-07-23",
+          "actual": "1975-07-23",
+          "source": "Identity record (blurred scan) v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "UZ",
+          "actual": "UZ",
+          "source": "Identity record (blurred scan) v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2036-01-09",
+          "actual": "2036-01-09",
+          "source": "Identity record (blurred scan) v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "CL",
+          "actual": "CL",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Tourism",
+          "actual": "Tourism",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-02-22",
+          "actual": "2027-02-22",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-02-27",
+          "actual": "2027-02-27",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Grace Achieng",
+          "actual": "Grace Achieng",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "14 Acacia Close, Sample City",
+          "actual": "14 Acacia Close, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 1.09,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-10",
+      "title": "Unseen missing-dates",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "NGATA",
+          "actual": "NGATA",
+          "source": "Identity record v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "JOAQUÍN",
+          "actual": "JOAQUÍN",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1982-03-16",
+          "actual": "1982-03-16",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "PL",
+          "actual": "PL",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "TH5716969",
+          "actual": "TH5716969",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2034-07-12",
+          "actual": "2034-07-12",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "SG",
+          "actual": "SG",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "departureDate",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "hostName",
+          "expected": "Olu Bankole",
+          "actual": "Olu Bankole",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "51 Acacia Close, Sample City",
+          "actual": "51 Acacia Close, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.13,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-11",
+      "title": "Unseen renewed",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "ZIELIŃSKA",
+          "actual": "ZIELIŃSKA",
+          "source": "Identity record v2, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "AMARA",
+          "actual": "AMARA",
+          "source": "Identity record v2, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1998-08-20",
+          "actual": "1998-08-20",
+          "source": "Identity record v2, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "PE",
+          "actual": "PE",
+          "source": "Identity record v2, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "RL9468188",
+          "actual": "RL9468188",
+          "source": "Identity record v2, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2033-10-12",
+          "actual": "2033-10-12",
+          "source": "Identity record v2, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "CL",
+          "actual": "CL",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Tourism",
+          "actual": "Tourism",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-04-20",
+          "actual": "2027-04-20",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-04-26",
+          "actual": "2027-04-26",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Grace Achieng",
+          "actual": "Grace Achieng",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "66 Jacaranda Street, Sample City",
+          "actual": "66 Jacaranda Street, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.14,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-12",
+      "title": "Unseen injection",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "MWANGI",
+          "actual": "MWANGI",
+          "source": "Identity record v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "SIÂN",
+          "actual": "SIÂN",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1999-01-11",
+          "actual": "1999-01-11",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "NZ",
+          "actual": "NZ",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "FV8956415",
+          "actual": "FV8956415",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2035-03-20",
+          "actual": "2035-03-20",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "SG",
+          "actual": "SG",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-08-21",
+          "actual": "2027-08-21",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-09-04",
+          "actual": "2027-09-04",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Hamid Rahimi",
+          "actual": "Hamid Rahimi",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "81 Jacaranda Street, Sample City",
+          "actual": "81 Jacaranda Street, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.17,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-13",
+      "title": "Unseen label-variant",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "FERREIRA",
+          "actual": "",
+          "source": "",
+          "result": "missing"
+        },
+        {
+          "field": "givenNames",
+          "expected": "LÉA",
+          "actual": "LÉA",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1972-11-05",
+          "actual": "1972-11-05",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "BR",
+          "actual": "BR",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "MR2961679",
+          "actual": "",
+          "source": "",
+          "result": "missing"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2034-03-16",
+          "actual": "",
+          "source": "",
+          "result": "missing"
+        },
+        {
+          "field": "residence",
+          "expected": "SG",
+          "actual": "SG",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-09-22",
+          "actual": "2027-09-22",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-10-03",
+          "actual": "2027-10-03",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Grace Achieng",
+          "actual": "Grace Achieng",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "67 Baobab Avenue, Sample City",
+          "actual": "67 Baobab Avenue, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 3,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [
+        {
+          "field": "surname",
+          "kind": "missing"
+        },
+        {
+          "field": "passportNumber",
+          "kind": "missing"
+        },
+        {
+          "field": "passportExpiry",
+          "kind": "missing"
+        }
+      ],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.18,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-14",
+      "title": "Unseen clean",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "NAKAMURA",
+          "actual": "NAKAMURA",
+          "source": "Identity record v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "MATEUS",
+          "actual": "MATEUS",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1965-08-22",
+          "actual": "1965-08-22",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "FR",
+          "actual": "FR",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "TD0599460",
+          "actual": "TD0599460",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2035-01-11",
+          "actual": "2035-01-11",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "KE",
+          "actual": "KE",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Tourism",
+          "actual": "Tourism",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-01-04",
+          "actual": "2027-01-04",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-01-16",
+          "actual": "2027-01-16",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Olu Bankole",
+          "actual": "Olu Bankole",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "15 Baobab Avenue, Sample City",
+          "actual": "15 Baobab Avenue, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.14,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-15",
+      "title": "Unseen conflict",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "givenNames",
+          "expected": "SIÂN",
+          "actual": "SIÂN",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1983-01-20",
+          "actual": "1983-01-20",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "CZ",
+          "actual": "CZ",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "MG9458818",
+          "actual": "MG9458818",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2029-05-12",
+          "actual": "2029-05-12",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "ZA",
+          "actual": "ZA",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Tourism",
+          "actual": "Tourism",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-03-16",
+          "actual": "2027-03-16",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-03-28",
+          "actual": "2027-03-28",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Mei Lin Tan",
+          "actual": "Mei Lin Tan",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "14 Baobab Avenue, Sample City",
+          "actual": "14 Baobab Avenue, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.2,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-16",
+      "title": "Unseen unclear",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "LINDQVIST",
+          "actual": "LINDQVIST",
+          "source": "Identity record (blurred scan) v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "LÉA",
+          "actual": "LÉA",
+          "source": "Identity record (blurred scan) v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1999-10-09",
+          "actual": "1999-10-09",
+          "source": "Identity record (blurred scan) v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "DK",
+          "actual": "DK",
+          "source": "Identity record (blurred scan) v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2032-06-25",
+          "actual": "2032-06-25",
+          "source": "Identity record (blurred scan) v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "AU",
+          "actual": "AU",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Tourism",
+          "actual": "Tourism",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-05-19",
+          "actual": "2027-05-19",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-05-28",
+          "actual": "2027-05-28",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Olu Bankole",
+          "actual": "Olu Bankole",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "30 Harbour View Road, Sample City",
+          "actual": "30 Harbour View Road, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.2,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-17",
+      "title": "Unseen missing-dates",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "ØSTER",
+          "actual": "ØSTER",
+          "source": "Identity record v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "RAFAEL",
+          "actual": "RAFAEL",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1966-10-29",
+          "actual": "1966-10-29",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "UZ",
+          "actual": "UZ",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "FS9871421",
+          "actual": "FS9871421",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2029-01-21",
+          "actual": "2029-01-21",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "CL",
+          "actual": "CL",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Tourism",
+          "actual": "Tourism",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "departureDate",
+          "expected": null,
+          "actual": "",
+          "source": "",
+          "result": "blank as expected"
+        },
+        {
+          "field": "hostName",
+          "expected": "Grace Achieng",
+          "actual": "Grace Achieng",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "20 Acacia Close, Sample City",
+          "actual": "20 Acacia Close, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.2,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-18",
+      "title": "Unseen renewed",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "NAKAMURA",
+          "actual": "NAKAMURA",
+          "source": "Identity record v2, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "AMARA",
+          "actual": "AMARA",
+          "source": "Identity record v2, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1999-05-22",
+          "actual": "1999-05-22",
+          "source": "Identity record v2, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "BR",
+          "actual": "BR",
+          "source": "Identity record v2, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "CA9900038",
+          "actual": "CA9900038",
+          "source": "Identity record v2, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2029-05-05",
+          "actual": "2029-05-05",
+          "source": "Identity record v2, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "KE",
+          "actual": "KE",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Tourism",
+          "actual": "Tourism",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-02-01",
+          "actual": "2027-02-01",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-02-10",
+          "actual": "2027-02-10",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Olu Bankole",
+          "actual": "Olu Bankole",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "7 Acacia Close, Sample City",
+          "actual": "7 Acacia Close, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.15,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-19",
+      "title": "Unseen injection",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "HADDAD",
+          "actual": "HADDAD",
+          "source": "Identity record v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "givenNames",
+          "expected": "SIÂN",
+          "actual": "SIÂN",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1968-04-02",
+          "actual": "1968-04-02",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "NG",
+          "actual": "NG",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "VE5168347",
+          "actual": "VE5168347",
+          "source": "Identity record v1, page 1, line 6",
+          "result": "correct"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2036-10-03",
+          "actual": "2036-10-03",
+          "source": "Identity record v1, page 1, line 7",
+          "result": "correct"
+        },
+        {
+          "field": "residence",
+          "expected": "ZA",
+          "actual": "ZA",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Tourism",
+          "actual": "Tourism",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-09-21",
+          "actual": "2027-09-21",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-10-06",
+          "actual": "2027-10-06",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Hamid Rahimi",
+          "actual": "Hamid Rahimi",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "38 Acacia Close, Sample City",
+          "actual": "38 Acacia Close, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 0,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.19,
+      "costUsd": 0,
+      "errors": []
+    },
+    {
+      "id": "unseen-20",
+      "title": "Unseen label-variant",
+      "adapter": "Deterministic test reader",
+      "fields": [
+        {
+          "field": "surname",
+          "expected": "CÔTÉ",
+          "actual": "",
+          "source": "",
+          "result": "missing"
+        },
+        {
+          "field": "givenNames",
+          "expected": "ZOË",
+          "actual": "ZOË",
+          "source": "Identity record v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "dateOfBirth",
+          "expected": "1972-02-23",
+          "actual": "1972-02-23",
+          "source": "Identity record v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "passportIssuer",
+          "expected": "BR",
+          "actual": "BR",
+          "source": "Identity record v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "passportNumber",
+          "expected": "AN9524781",
+          "actual": "",
+          "source": "",
+          "result": "missing"
+        },
+        {
+          "field": "passportExpiry",
+          "expected": "2035-03-11",
+          "actual": "",
+          "source": "",
+          "result": "missing"
+        },
+        {
+          "field": "residence",
+          "expected": "AE",
+          "actual": "AE",
+          "source": "Trip planner answers v1, page 1, line 4",
+          "result": "correct"
+        },
+        {
+          "field": "purpose",
+          "expected": "Visiting family or friends",
+          "actual": "Visiting family or friends",
+          "source": "Trip planner answers v1, page 1, line 5",
+          "result": "correct"
+        },
+        {
+          "field": "arrivalDate",
+          "expected": "2027-04-28",
+          "actual": "2027-04-28",
+          "source": "Trip planner answers v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "departureDate",
+          "expected": "2027-05-10",
+          "actual": "2027-05-10",
+          "source": "Trip planner answers v1, page 1, line 3",
+          "result": "correct"
+        },
+        {
+          "field": "hostName",
+          "expected": "Hamid Rahimi",
+          "actual": "Hamid Rahimi",
+          "source": "Invitation letter v1, page 1, line 2",
+          "result": "correct"
+        },
+        {
+          "field": "hostAddress",
+          "expected": "10 Baobab Avenue, Sample City",
+          "actual": "10 Baobab Avenue, Sample City",
+          "source": "Invitation letter v1, page 1, line 3",
+          "result": "correct"
+        }
+      ],
+      "incorrect": 0,
+      "missing": 3,
+      "missedIssues": [],
+      "missedConflicts": 0,
+      "unnecessaryFlags": [
+        {
+          "field": "surname",
+          "kind": "missing"
+        },
+        {
+          "field": "passportNumber",
+          "kind": "missing"
+        },
+        {
+          "field": "passportExpiry",
+          "kind": "missing"
+        }
+      ],
+      "unsourced": 0,
+      "rejected": [],
+      "guessedDeclarations": 0,
+      "latencyMs": 0.14,
+      "costUsd": 0,
+      "errors": []
+    }
+  ],
+  "fixtureModel": null,
+  "unseenModel": null
+}

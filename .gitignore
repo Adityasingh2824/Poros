@@ -7,3 +7,5 @@ tmp/
 *.tsbuildinfo
 next-env.d.ts
 *.log
+.data/
+!.env.example

@@ -495,6 +495,16 @@
   .golden .chapter {
     padding-top: 0;
   }
+  /* The boat crosses just before this heading. Keep its vertical position
+     aligned with the measured route in the narrow water channel. */
+  @media (prefers-reduced-motion: no-preference) {
+    .golden .chapter {
+      translate: var(--drift) 0;
+    }
+    .golden .chapter > p {
+      translate: none;
+    }
+  }
   .golden .ticket {
     max-width: 100%;
   }

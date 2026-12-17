@@ -7,11 +7,11 @@ import {
   type PointerEvent,
   type CSSProperties,
 } from "react";
-import { destinations, label, photo, type Destination } from "@/lib/travel";
+import { countryPlace, label, photo, type Card } from "@/lib/travel";
 import { useTrip } from "./TripContext";
 import { PlanButton } from "./Navigation";
 
-export function Postmark({ d }: { d: Destination }) {
+export function Postmark({ d }: { d: Card }) {
   const id = useId();
   return (
     <svg className="stamp" aria-hidden="true" viewBox="0 0 118 98">
@@ -45,7 +45,7 @@ export function Postmark({ d }: { d: Destination }) {
           letterSpacing="1.6"
         >
           <textPath href={"#" + id} startOffset="50%" textAnchor="middle">
-            {label(d).toUpperCase()}
+            {d.id === "world" ? d.code : label(d).toUpperCase()}
           </textPath>
         </text>
         <text
@@ -64,8 +64,15 @@ export function Postmark({ d }: { d: Destination }) {
 }
 
 export function DestinationCarousel() {
-  const { country, select, show } = useTrip();
-  const current = destinations.indexOf(country),
+  const {
+    card: country,
+    deck: destinations,
+    select,
+    show,
+    update,
+    sample,
+  } = useTrip();
+  const current = destinations.findIndex((d) => d.id === country.id),
     count = destinations.length;
   const start = useRef<{
     x: number;
@@ -178,10 +185,13 @@ export function DestinationCarousel() {
                   moved.current = false;
                   return;
                 }
-                diff === 0 ? show("planner") : select(d.id);
+                if (d.id !== "world" && sample?.id !== d.id)
+                  update({ to: countryPlace(d) });
+                select("");
+                if (diff === 0) show("planner");
               }}
             >
-              <span className="paper">
+              <span className={d.id === "world" ? "paper open-sea" : "paper"}>
                 <img
                   className="country-photo"
                   src={photo(d)}
@@ -193,10 +203,17 @@ export function DestinationCarousel() {
                   height="500"
                 />
                 <span
-                  className={"caption" + (label(d).length > 8 ? " long" : "")}
+                  className={
+                    "caption" +
+                    (label(d).length > 8 ? " long" : "") +
+                    (label(d).length > 13 ? " extended" : "")
+                  }
                 >
                   {label(d)}
                 </span>
+                {d.id === "world" && (
+                  <img className="ocean-boat" src="/art/boat.webp" alt="" />
+                )}
                 <Postmark d={d} />
               </span>
             </button>
@@ -226,7 +243,8 @@ export function DestinationCarousel() {
 }
 
 function DestinationEnvironment() {
-  const { country } = useTrip();
+  const { card: country } = useTrip();
+  if (country.id === "world") return null;
   return (
     <div key={country.id} className="destination" aria-hidden="true">
       <img className="coast" src={"/art/" + country.id + ".webp"} alt="" />
@@ -303,8 +321,8 @@ function AnimatedLandscape() {
 }
 
 export function Hero() {
-  const { country, show, go } = useTrip();
-  const size = country.id === "uae" ? 7 : label(country).length;
+  const { card: country, show, go } = useTrip();
+  const size = label(country) === "UAE" ? 7 : label(country).length;
   return (
     <section className="hero scene" id="home" tabIndex={-1}>
       <AnimatedLandscape />
@@ -322,11 +340,21 @@ export function Hero() {
                     : ""
             }
           >
-            What if we
-            <br />
-            went to {country.id === "uae" ? "the " : ""}
+            {size > 11 ? (
+              <>
+                Ready to
+                <br />
+                explore{" "}
+              </>
+            ) : (
+              <>
+                What if we
+                <br />
+                went to {label(country) === "UAE" ? "the " : ""}
+              </>
+            )}
             <span key={country.id}>
-              {label(country)}
+              {size > 11 ? "together" : label(country)}
               <svg
                 aria-hidden="true"
                 viewBox="0 0 260 24"
@@ -339,9 +367,8 @@ export function Hero() {
             ?
           </h1>
           <p>
-            Tell us where you’d love to go and how much you’d like to spend.
-            We’ll help you plan everything from your visa to your last day
-            there.
+            Plan a trip from anywhere to anywhere. Explore the costs, see which
+            entry steps may apply to you and build a plan for every day.
           </p>
           <div className="hero-ctas">
             <PlanButton />

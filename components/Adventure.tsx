@@ -15,9 +15,20 @@ import {
   Utensils,
   Wallet,
 } from "lucide-react";
-import { days, estimate, money, schedule, photo } from "@/lib/travel";
+import { shortPlace, locationLabel } from "@/lib/geo";
+import {
+  type Destination,
+  place,
+  locations,
+  travelDates,
+  days,
+  estimate,
+  money,
+  schedule,
+  photo,
+} from "@/lib/travel";
 import { useTrip } from "./TripContext";
-import { DownloadPlan } from "./Planner";
+import { DownloadPlan } from "./TravelerPreview";
 
 const routes = [
   {
@@ -48,13 +59,15 @@ const routes = [
 const Icons = [MapPin, Utensils, Sun];
 
 function MapRoute({
+  d,
   active,
   focus,
 }: {
+  d: Destination;
   active: number;
   focus: (n: number) => void;
 }) {
-  const { trip: t, country: d } = useTrip();
+  const { trip: t } = useTrip();
   const stops = schedule(d, t);
   const route = routes[(t.day + (t.indoor[t.day] ? 1 : 0)) % routes.length];
   return (
@@ -103,54 +116,60 @@ function MapRoute({
   );
 }
 
-function TransportChoices() {
-  const { trip: t, country: d, update } = useTrip();
+function TransportChoices({ d }: { d: Destination }) {
+  const { trip: t, update } = useTrip();
   const costs = estimate(d, t);
   return (
     <div className="transport">
       <h4>
         <Plane size={18} />
-        {t.from} to {d.city}
+        {t.from ? shortPlace(t.from) : "Departure"} to {d.city}
       </h4>
-      {[false, true].map((direct) => (
-        <button
-          key={String(direct)}
-          aria-pressed={direct === t.direct}
-          onClick={() => update({ direct })}
-        >
-          <span>
-            {direct ? "Nonstop" : "One connection"}
-            <small>{direct ? "Checked bag" : "Cabin bag"} per traveler</small>
-          </span>
-          <span>
-            {money(costs.flight - (t.direct ? 85 : 0) + (direct ? 85 : 0))}{" "}
-            return {direct === t.direct && <Check size={16} />}
-          </span>
-        </button>
-      ))}
+      {costs.flight === null ? (
+        <p className="fine">Flight estimate unavailable</p>
+      ) : (
+        [false, true].map((direct) => (
+          <button
+            key={String(direct)}
+            aria-pressed={direct === t.direct}
+            onClick={() => update({ direct })}
+          >
+            <span>
+              {direct ? "Nonstop" : "One connection"}
+              <small>{direct ? "Checked bag" : "Cabin bag"} per traveler</small>
+            </span>
+            <span>
+              {money(costs.flight! - (t.direct ? 85 : 0) + (direct ? 85 : 0))}{" "}
+              return {direct === t.direct && <Check size={16} />}
+            </span>
+          </button>
+        ))
+      )}
       <h4>
         <BedDouble size={18} />
-        Room for two
+        {costs.rooms ? "Room for two" : "Staying with a host"}
       </h4>
-      {[false, true].map((hotel) => (
-        <button
-          key={String(hotel)}
-          aria-pressed={hotel === t.hotel}
-          onClick={() => update({ hotel })}
-        >
-          <span>
-            {hotel ? "Central hotel" : "Guesthouse"}
-            <small>{hotel ? "Flexible cancellation" : "Nonrefundable"}</small>
-          </span>
-          <span>
-            {money(costs.room - (t.hotel ? 32 : 0) + (hotel ? 32 : 0))} a night{" "}
-            {hotel === t.hotel && <Check size={16} />}
-          </span>
-        </button>
-      ))}
+      {costs.rooms > 0 &&
+        [false, true].map((hotel) => (
+          <button
+            key={String(hotel)}
+            aria-pressed={hotel === t.hotel}
+            onClick={() => update({ hotel })}
+          >
+            <span>
+              {hotel ? "Central hotel" : "Guesthouse"}
+              <small>{hotel ? "Flexible cancellation" : "Nonrefundable"}</small>
+            </span>
+            <span>
+              {money(costs.room - (t.hotel ? 32 : 0) + (hotel ? 32 : 0))} a
+              night {hotel === t.hotel && <Check size={16} />}
+            </span>
+          </button>
+        ))}
       <p className="fine">
-        Illustrative options only. Sample total with your choices and trip pass
-        is {money(costs.total, true)}.
+        Illustrative options only. Sample{" "}
+        {costs.partial ? "subtotal without flights" : "total"} with your choices
+        and trip pass is {money(costs.total, true)}.
       </p>
     </div>
   );
@@ -203,9 +222,11 @@ function Journal() {
 }
 
 export function InteractiveItinerary() {
-  const { trip: t, country: d, update } = useTrip();
+  const { trip: t, sample, card, update, show } = useTrip();
+  const d = t.to ? sample : place(card.id);
   const [active, focus] = useState(0);
   const [view, setView] = useState("Day plan");
+  if (!d) return <RouteJournal />;
   const stops = schedule(d, t);
   return (
     <section className="scene stage itinerary" id="itinerary" tabIndex={-1}>
@@ -216,7 +237,7 @@ export function InteractiveItinerary() {
             Try a day in {d.city}. Pick a stop on the map or swap a visit to see
             how your day changes.
           </p>
-          <MapRoute active={active} focus={focus} />
+          <MapRoute d={d} active={active} focus={focus} />
         </div>
         <div className="daybook">
           <div className="views">
@@ -284,17 +305,23 @@ export function InteractiveItinerary() {
               </p>
             </>
           )}
-          {view === "Flights & stay" && <TransportChoices />}
+          {view === "Flights & stay" && <TransportChoices d={d} />}
           {view === "Journal" && <Journal />}
-          <DownloadPlan />
+          {t.to ? (
+            <DownloadPlan />
+          ) : (
+            <button className="link" onClick={() => show("planner")}>
+              Choose a route for my trip
+            </button>
+          )}
         </div>
       </div>
     </section>
   );
 }
 
-function AudioGuide() {
-  const { country: d, audio } = useTrip();
+function AudioGuide({ d }: { d: Destination }) {
+  const { audio } = useTrip();
   const player = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(false);
@@ -363,11 +390,56 @@ function AudioGuide() {
 }
 
 export function TravelCompanion() {
-  const { country: d, trip: t, update, go } = useTrip();
+  const { sample, card, trip: t, update, go, show } = useTrip();
+  const d = t.to ? sample : place(card.id);
   const [question, ask] = useState(0);
+  if (!d)
+    return (
+      <section className="scene stage companion" id="companion" tabIndex={-1}>
+        <div className="spread">
+          <div className="chapter">
+            <h2>What will you discover?</h2>
+            <p>
+              We don’t have a local guide for {shortPlace(t.to!)} yet. Keep the
+              route handy and collect ideas for your trip in your journal.
+            </p>
+            <button className="btn dark" onClick={() => go("itinerary")}>
+              Open travel journal
+            </button>
+          </div>
+          <div className="phone route-phone">
+            <div className="phone-header">
+              <img src="/mark.svg" alt="" width="32" />
+              <span>
+                Your route<small>{travelDates(t)}</small>
+              </span>
+            </div>
+            <img
+              className="phone-photo"
+              src="/art/sea.webp"
+              alt=""
+              loading="lazy"
+            />
+            <div className="waypoints">
+              {locations(t).map((p, i) => (
+                <p key={p.id + i}>
+                  <MapPin size={17} />
+                  {locationLabel(p)}
+                </p>
+              ))}
+            </div>
+            <button className="link" onClick={() => show("trip")}>
+              Review my trip
+            </button>
+          </div>
+        </div>
+      </section>
+    );
   const questions = [
     "What’s the story of this place?",
-    "How do I get back to my hotel?",
+    t.travelers.some((p) => p.hostAddress.trim())
+      ? "How do I get back to my host?"
+      : "How do I get back to my hotel?",
     "Where can I eat vegetarian?",
     "What can I do for under $20?",
     "It’s raining. Can we go indoors?",
@@ -375,9 +447,11 @@ export function TravelCompanion() {
   ];
   const answers = [
     d.story.split(". ").slice(0, 2).join(". ") + ".",
-    "For the sample " +
-      (t.hotel ? "hotel" : "guesthouse") +
-      " route, take the bus to the center and walk five minutes. Allow 25 minutes in all.",
+    t.travelers.some((p) => p.hostAddress.trim())
+      ? "Ask your host for their nearest stop and the last departure time. This sample has no live directions."
+      : "For the sample " +
+        (t.hotel ? "hotel" : "guesthouse") +
+        " route, take the bus to the center and walk five minutes. Allow 25 minutes in all.",
     "Try a vegetarian café near " +
       d.sights[t.day] +
       ". Ask about the broth or sauces when ordering. I’d set aside $12 for lunch.",
@@ -409,7 +483,7 @@ export function TravelCompanion() {
             Listen to a story on your walk, find a lunch spot or make a new plan
             when the weather turns.
           </p>
-          <AudioGuide key={d.id} />
+          <AudioGuide d={d} key={d.id} />
         </div>
         <div className="phone">
           <div className="phone-header">
@@ -452,6 +526,49 @@ export function TravelCompanion() {
                 ),
             )}
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function RouteJournal() {
+  const { trip: t, update, show } = useTrip();
+  return (
+    <section className="scene stage itinerary" id="itinerary" tabIndex={-1}>
+      <div className="spread adventure">
+        <div className="chapter">
+          <h2>Every day, planned around you.</h2>
+          <p>
+            There’s no sample itinerary for {shortPlace(t.to!)} yet. Jot down
+            your own plans for the first{" "}
+            {Math.min(3, days(t)) === 1
+              ? "day"
+              : Math.min(3, days(t)) + " days"}{" "}
+            and track your spending.
+          </p>
+          <button className="btn dark" onClick={() => show("trip")}>
+            Review my trip
+          </button>
+        </div>
+        <div className="daybook">
+          <h4>Travel journal</h4>
+          <p className="trip-line">
+            {locations(t).map(shortPlace).join(" → ")}
+          </p>
+          <div className="days">
+            {Array.from({ length: Math.min(days(t), 3) }, (_, i) => (
+              <button
+                key={i}
+                aria-pressed={i === t.day}
+                onClick={() => update({ day: i })}
+              >
+                Day {i + 1}
+              </button>
+            ))}
+          </div>
+          <Journal />
+          <DownloadPlan />
         </div>
       </div>
     </section>

@@ -6,11 +6,12 @@ import "./globals.css";
 import "./journey.css";
 import "./experience.css";
 import "./responsive.css";
+import "./planner.css";
 
 export const metadata: Metadata = {
   title: "Poros — The world is closer than you think.",
   description:
-    "Choose a destination, compare trip costs and plan your days with Poros, your personal travel companion.",
+    "Plan a trip from anywhere to anywhere. Explore sample costs, prepare for entry checks and plan your days with Poros.",
 };
 export const viewport: Viewport = {
   themeColor: "#bdeaff",

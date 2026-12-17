@@ -1,3 +1,5 @@
+import { countryByCode, locationLabel, type Location } from "./geo.ts";
+
 export const themes = ["Culture", "Food", "Nature", "Beaches"] as const;
 export type Theme = (typeof themes)[number];
 
@@ -181,15 +183,39 @@ export const destinations: Destination[] = [
     authority: "https://www.mfa.gr/en/visas/",
   },
 ];
-
+export type Card = Pick<Destination, "name" | "code" | "id">;
 export function place(id: string) {
-  return destinations.find((d) => d.id === id) ?? destinations[0];
+  return destinations.find((d) => d.id === id);
 }
-export function photo(d: Destination) {
-  return "/places/" + d.id + ".webp";
+export function countryPlace(d: Card) {
+  return countryByCode(d.code)!;
 }
-export function label(d: Destination) {
-  return d.id === "uae" ? "UAE" : d.name;
+const sampleCities: Record<string, string> = {
+  JP: "g1850147",
+  IT: "g3169070",
+  ID: "g1622846",
+  FR: "g2988507",
+  CH: "g2659811",
+  TH: "g1609350",
+  AU: "g2147714",
+  SG: "g1880252",
+  AE: "g292223",
+  GR: "g264371",
+};
+export function sampleFor(to: Location | null) {
+  if (!to) return;
+  return destinations.find(
+    (d) =>
+      d.code === to.code &&
+      (to.kind === "country" ||
+        (to.kind === "city" && to.id === sampleCities[d.code])),
+  );
+}
+export function photo(d: Card) {
+  return d.id === "world" ? "/art/sea.webp" : "/places/" + d.id + ".webp";
+}
+export function label(d: Card) {
+  return d.id === "uae" && d.name === "United Arab Emirates" ? "UAE" : d.name;
 }
 export const money = (n: number, exact = false) =>
   new Intl.NumberFormat("en-US", {
@@ -209,19 +235,33 @@ export function pricing(count: number) {
     total: (base - discount) / 100,
   };
 }
-export const departures = {
-  "New Delhi": 1,
-  Mumbai: 0.95,
-  Bengaluru: 1.03,
-  Singapore: 0.75,
-  London: 1.24,
-  "New York": 1.45,
-  Sydney: 1.2,
-  Dubai: 0.9,
+export type Traveler = {
+  passport: string;
+  residence: string;
+  nationality: string;
+  docType: string;
+  purpose: string;
+  hostAddress: string;
+  checks: number[];
+  reminder: string;
 };
+export function emptyTraveler(): Traveler {
+  return {
+    passport: "",
+    residence: "",
+    nationality: "",
+    docType: "",
+    purpose: "",
+    hostAddress: "",
+    checks: [],
+    reminder: "",
+  };
+}
 export type Trip = {
-  country: string;
-  from: keyof typeof departures;
+  from: Location | null;
+  to: Location | null;
+  stops: Location[];
+  travelers: Traveler[];
   start: string;
   end: string;
   people: number;
@@ -232,43 +272,100 @@ export type Trip = {
   hotel: boolean;
   indoor: boolean[];
   day: number;
-  checks: number[];
-  passport: string;
-  reminder: string;
   notes: string[];
   spent: number[];
 };
+export const emptyPlan = {
+  indoor: [] as boolean[],
+  day: 0,
+  notes: [] as string[],
+  spent: [] as number[],
+  direct: false,
+  hotel: false,
+};
 export const defaults: Trip = {
-  country: "japan",
-  from: "New Delhi",
+  from: null,
+  to: null,
+  stops: [],
+  travelers: [emptyTraveler()],
   start: "",
   end: "",
   people: 1,
   budget: 1500,
   themes: ["Culture"],
   pace: "Balanced",
-  direct: false,
-  hotel: false,
-  indoor: [],
-  day: 0,
-  checks: [],
-  passport: "India",
-  reminder: "",
-  notes: [],
-  spent: [],
+  ...emptyPlan,
 };
 export function days(trip: Trip) {
   if (!trip.start || !trip.end) return 5;
-  return Math.max(
-    1,
-    1 + (Date.parse(trip.end) - Date.parse(trip.start)) / 86400000,
-  );
+  const difference = Date.parse(trip.end) - Date.parse(trip.start);
+  return Number.isFinite(difference)
+    ? Math.max(1, 1 + difference / 86400000)
+    : 5;
 }
-
+export function locations(t: Trip) {
+  return [t.from, ...t.stops, t.to].filter((p): p is Location => !!p);
+}
+export function routeIssue(t: Trip) {
+  if (!t.from) return "Choose where you’re leaving from.";
+  if (!t.to) return "Choose where you’re going or explore a few ideas.";
+  if (t.from.id === t.to.id)
+    return "Choose two different places. They can be in the same country.";
+  if (locations(t).some((p, i, a) => i > 0 && p.id === a[i - 1].id))
+    return "A stop must differ from the places on either side.";
+  if (!!t.start !== !!t.end) return "Choose both dates or use flexible dates.";
+  if (t.start && t.end < t.start)
+    return "Return on or after your departure date.";
+  return "";
+}
+const dateRange = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+export function travelDates(t: Trip) {
+  if (!t.start && !t.end) return "Flexible dates";
+  if (!t.start || !t.end || t.end < t.start) return "Choose both dates";
+  return dateRange.formatRange(new Date(t.start), new Date(t.end));
+}
+export function missingDetails(p: Traveler) {
+  return [
+    !p.passport && "issuing country",
+    !p.docType && "passport type",
+    !p.residence && "residence",
+    !p.purpose && "visit purpose",
+    p.docType &&
+      p.docType !== "Ordinary passport" &&
+      !p.nationality &&
+      "nationality",
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+export const entryNotice =
+  "We haven't verified the entry requirements for this trip yet. You can keep planning while you check with the issuing authority.";
+// A small set of fictional sample fares. Other origins and multi-leg trips have no fare.
+const fareFactors: Record<string, number> = {
+  g1261481: 1,
+  g1275339: 0.95,
+  g1277333: 1.03,
+  g1880252: 0.75,
+  g2643743: 1.24,
+  g5128581: 1.45,
+  g2147714: 1.2,
+  g292223: 0.9,
+};
 export function estimate(d: Destination, trip: Trip) {
   const { people, from, pace, hotel, direct } = trip;
   const n = days(trip);
-  const flight = Math.round(d.flight * departures[from]) + (direct ? 85 : 0);
+  const factor =
+    from && from.code !== d.code && !trip.stops.length && fareFactors[from.id];
+  const flight = factor
+    ? Math.round(d.flight * factor) + (direct ? 85 : 0)
+    : null;
+  const guests = trip.travelers.filter((p) => p.hostAddress.trim()).length;
+  const rooms = Math.ceil((people - guests) / 2);
   const room = Math.round(d.daily * 0.58) + (hotel ? 32 : 0);
   const extras =
     Math.round(d.daily * 0.42) +
@@ -276,38 +373,52 @@ export function estimate(d: Destination, trip: Trip) {
   const visits =
     trip.indoor.slice(0, Math.min(n, 3)).filter(Boolean).length * 12;
   const travel =
-    people * (flight + n * extras + visits) +
-    room * (n - 1) * Math.ceil(people / 2);
+    people * ((flight ?? 0) + n * extras + visits) + room * (n - 1) * rooms;
   const fee = pricing(people).total;
-  const total = travel + fee;
-  return { flight, room, extras, travel, fee, total };
+  return {
+    flight,
+    room,
+    rooms,
+    extras,
+    travel,
+    fee,
+    total: travel + fee,
+    partial: flight === null,
+  };
 }
-
 export function ranked(trip: Trip) {
   return destinations
-    .filter((d) => d.city !== trip.from)
+    .filter(
+      (d) =>
+        trip.from?.id !== sampleCities[d.code] &&
+        trip.from?.id !== "c" + d.code &&
+        trip.stops.at(-1)?.id !== "c" + d.code,
+    )
     .map((d) => {
-      const { total } = estimate(d, {
+      const { total, partial } = estimate(d, {
         ...trip,
-        indoor: d.id === trip.country ? trip.indoor : [],
+        travelers: [],
+        indoor: [],
+        hotel: false,
+        direct: false,
       });
       const matches = d.accents.filter((t) => trip.themes.includes(t));
       return {
         d,
         total,
+        partial,
         matches,
-        score:
-          matches.length * 300 + (d.id === trip.country ? 10000 : 0) - total,
+        score: matches.length * 300 - total,
       };
     })
     .sort((a, b) => {
+      if (a.partial !== b.partial) return a.partial ? 1 : -1;
       const overA = a.total > trip.budget,
         overB = b.total > trip.budget;
       if (overA !== overB) return overA ? 1 : -1;
       return overA ? a.total - b.total : b.score - a.score;
     });
 }
-
 export function schedule(d: Destination, t: Trip, day = t.day) {
   const wet = !!t.indoor[day],
     fast = t.pace === "Full",
@@ -339,27 +450,35 @@ export function schedule(d: Destination, t: Trip, day = t.day) {
 }
 
 export function itineraryText(t: Trip) {
-  const d = place(t.country);
+  const d = sampleFor(t.to);
+  const cost = d && estimate(d, t);
   return [
-    "Poros  /  " + d.name,
-    "Sample plan from " +
-      t.from +
-      " for " +
-      t.people +
-      (t.people === 1 ? " traveler" : " travelers"),
-    t.start && t.end ? t.start + " to " + t.end : "Flexible dates",
-    "Estimated group cost " +
-      money(estimate(d, t).total, true) +
-      " including Poros",
-    "Sample itinerary, no reservations",
-    ...Array.from({ length: Math.min(days(t), 3) }, (_, i) =>
-      [
-        "",
-        "Day " + (i + 1),
-        ...schedule(d, t, i).map(
-          (r) => r.time + "   " + r.name + " (" + r.route + ")",
-        ),
-      ].join("\n"),
-    ),
+    "Poros  /  " + locations(t).map(locationLabel).join(" → "),
+    travelDates(t),
+    t.people + (t.people === 1 ? " traveler" : " travelers"),
+    "Group budget " + money(t.budget) + " USD",
+    "Poros pass " + money(pricing(t.people).total, true) + " USD",
+    ...(!cost || cost.partial ? ["Flight estimate unavailable"] : []),
+    ...(d && cost
+      ? [
+          "Sample " +
+            d.city +
+            " " +
+            (cost.partial ? "subtotal" : "estimate") +
+            " including Poros " +
+            money(cost.total, true) +
+            " USD",
+          "Sample itinerary, no reservations",
+          ...Array.from({ length: Math.min(days(t), 3) }, (_, i) =>
+            [
+              "",
+              "Day " + (i + 1),
+              ...schedule(d, t, i).map(
+                (r) => r.time + "   " + r.name + " (" + r.route + ")",
+              ),
+            ].join("\n"),
+          ),
+        ]
+      : ["Trip outline only. No local itinerary or reservations."]),
   ].join("\n");
 }
