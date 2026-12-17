@@ -48,6 +48,20 @@ Updated 17 December 2026
   - Axe found no violations on the tested pages, and nothing overflowed on phone.
 - Existing browser checks also passed: `tests/browser.mjs` (updated for real sign-in), `tests/global-browser.mjs` and `tests/visa-browser.mjs`. Screenshots are in [docs/previews/accounts](docs/previews/accounts).
 
+### Deployment on 17 December 2026
+
+- **GitHub.** Pushed to branch `phase-2-accounts` ([commit e9f1404](https://github.com/Adityasingh2824/Poros/commit/e9f1404)). `main` is unchanged until the branch is reviewed and merged.
+- **Vercel.** Deployed to production at [poros-seven.vercel.app](https://poros-seven.vercel.app/) from the local tree, after a preview deployment was checked first. Accounts are off on Vercel because there is no database, storage or worker.
+- **Live route checks:**
+  - `/`, `/sign-in`, `/visa-draft` and `/api/session` return 200; `/api/session` reports accounts unavailable.
+  - `/trips` redirects to sign-in.
+  - `/dev/outbox` and guessed `/api/evidence/...` links return 404.
+- **Live browser checks:**
+  - `tests/browser.mjs`: passed.
+  - `tests/global-browser.mjs` and `tests/visa-browser.mjs`: some runs timed out. Some static files (images, the place index) intermittently took about 19.4 s to arrive from the Vercel edge, although the first byte came within 0.1 s. Different files stalled on each run.
+  - `tests/visa-browser.mjs` passed in full on one rerun; the global check passed at 1440 and 768 wide in another.
+  - The same suites pass against the local production build. The cause of the edge stalls is unverified.
+
 ### Open decisions and dependencies
 
 - **Production services.** Not chosen or verified: a managed PostgreSQL, private object storage, worker hosting and an email provider. Without `DATABASE_URL` and `POROS_SECRET_KEY`, deployments keep accounts off and say so.
