@@ -55,12 +55,18 @@ test("budget, departure and preferences affect the shortlist", () => {
     ranked(defaults)[0].d.id,
   );
   assert.equal(
-    ranked({ ...defaults, from: "Singapore" }).some(
-      (r) => r.d.city === "Singapore",
-    ),
+    ranked({
+      ...defaults,
+      from: { id: "g1880252", kind: "city", code: "SG", name: "Singapore" },
+    }).some((r) => r.d.city === "Singapore"),
     false,
   );
-  const pair = { ...defaults, people: 2, budget: 1800 };
+  const pair = {
+    ...defaults,
+    people: 2,
+    budget: 1800,
+    from: { id: "g1275339", name: "Mumbai", kind: "city", code: "IN" },
+  };
   assert.ok(ranked(pair)[0].total <= 1800);
   const cents = (total) => Math.round(total * 100);
   assert.equal(

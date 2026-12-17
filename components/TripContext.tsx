@@ -5,139 +5,146 @@ import {
   useState,
   useRef,
   useEffect,
-  ReactNode,
+  type ReactNode,
 } from "react";
 import { AmbientSoundEngine } from "@/lib/audio";
 import {
+  type Card,
   type Destination,
   type Trip,
+  type Traveler,
+  sampleFor,
   place,
-  defaults,
-  days,
-  departures,
+  destinations,
+  routeIssue,
 } from "@/lib/travel";
+import {
+  initial,
+  changeDraft,
+  editPerson,
+  readDraft,
+  saveDraft,
+  confirmLegacy,
+  type Draft,
+} from "@/lib/draft";
+import { shortPlace } from "@/lib/geo";
 
-type DialogName = "search" | "account" | "planner" | "trip" | null;
+type DialogName =
+  | "search"
+  | "account"
+  | "planner"
+  | "travelers"
+  | "trip"
+  | "ideas"
+  | "preferences"
+  | "dates"
+  | null;
+export type Field = "from" | "to" | number;
 type TravelState = {
   trip: Trip;
-  country: Destination;
+  sample?: Destination;
+  card: Card;
+  deck: Card[];
   update: (data: Partial<Trip>) => void;
   select: (id: string) => void;
   dialog: DialogName;
   show: (name: DialogName) => void;
-  name: string;
-  setName: (name: string) => void;
+  field: Field;
+  pick: (field: Field) => void;
+  person: number;
+  setPerson: (n: number) => void;
+  editTraveler: (data: Partial<Traveler>) => void;
+  confirm: Draft["confirm"];
+  accept: (use: boolean) => void;
+  account: AccountState;
   audio: React.RefObject<AmbientSoundEngine | null>;
   go: (id: string) => void;
   reset: () => void;
   saving: boolean;
 };
+// Who is signed in, read from the server. Null until known.
+export type AccountState = { available: boolean; name: string; staff: boolean; signedIn: boolean } | null;
 const Context = createContext<TravelState | null>(null);
 export function useTrip() {
   return useContext(Context)!;
 }
 
 export function TripProvider({ children }: { children: ReactNode }) {
-  const [trip, setTrip] = useState<Trip>(defaults);
-  type LocalPlan = Pick<
-    Trip,
-    | "day"
-    | "checks"
-    | "indoor"
-    | "spent"
-    | "notes"
-    | "reminder"
-    | "hotel"
-    | "direct"
-    | "passport"
-  >;
-  const plans = useRef<Record<string, LocalPlan>>({});
-  const [name, setName] = useState("");
+  const [draft, setDraft] = useState(initial);
+  const { trip, confirm } = draft;
+  const [account, setAccount] = useState<AccountState>(null);
+  const [preview, setPreview] = useState("");
+  const [active, setPerson] = useState(0);
+  const person = Math.min(active, trip.people - 1);
+  const [field, setField] = useState<Field>("to");
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(true);
-  const [dialog, show] = useState<DialogName>(null);
+  const [dialog, setDialog] = useState<DialogName>(null);
   const audio = useRef<AmbientSoundEngine | null>(null);
-  const country = place(trip.country);
+  const sample = sampleFor(trip.to);
+  const selected: Card | undefined = trip.to
+    ? sample
+      ? { ...sample, name: trip.to.name }
+      : { id: "world", name: shortPlace(trip.to), code: trip.to.code }
+    : undefined;
+  const deck =
+    selected?.id === "world"
+      ? [...destinations.slice(0, 5), selected, ...destinations.slice(5)]
+      : destinations.map((d) => (d.id === selected?.id ? selected : d));
+  const card =
+    deck.find((d) => d.id === (preview || selected?.id)) ??
+    selected ??
+    place("japan")!;
   useEffect(() => {
     audio.current = new AmbientSoundEngine();
     const handleVisibility = () => audio.current?.visibility();
     document.addEventListener("visibilitychange", handleVisibility);
     try {
-      const stored = JSON.parse(
-        localStorage.getItem("poros-trip-v1") || "null",
-      );
-      if (
-        stored?.trip &&
-        stored.trip.from in departures &&
-        Array.isArray(stored.trip.themes)
-      ) {
-        setTrip({ ...defaults, ...stored.trip });
-        setName(stored.name || "");
-        plans.current = stored.plans || {};
-      }
+      const current = localStorage.getItem("poros-trip-v2");
+      const raw = current ?? localStorage.getItem("poros-trip-v1");
+      if (raw) setDraft(readDraft(raw, !current));
     } catch {
       setSaving(false);
     }
     setReady(true);
+    fetch("/api/session", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((a) => a && setAccount(a))
+      .catch(() => setAccount({ available: false, name: "", staff: false, signedIn: false }));
     return () => {
       document.removeEventListener("visibilitychange", handleVisibility);
       audio.current?.destroy();
     };
   }, []);
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !saving) return;
     try {
-      localStorage.setItem(
-        "poros-trip-v1",
-        JSON.stringify({ name, trip, plans: plans.current }),
-      );
+      localStorage.setItem("poros-trip-v2", saveDraft(draft));
+      localStorage.removeItem("poros-trip-v1");
     } catch {
       setSaving(false);
     }
-  }, [trip, name, ready]);
+  }, [draft, ready, saving]);
 
   function update(data: Partial<Trip>) {
-    setTrip((prev) => {
-      const next = { ...prev, ...data };
-      next.day = Math.min(next.day, days(next) - 1, 2);
-      return next;
-    });
+    if ("to" in data) setPreview("");
+    if (data.people) setPerson((i) => Math.min(i, data.people! - 1));
+    setDraft((prev) => changeDraft(prev, data));
   }
-  function select(id: string) {
-    if (country.id === id) return;
-    const {
-      day,
-      checks,
-      indoor,
-      spent,
-      notes,
-      reminder,
-      hotel,
-      direct,
-      passport,
-    } = trip;
-    plans.current[country.id] = {
-      day,
-      checks,
-      indoor,
-      spent,
-      notes,
-      reminder,
-      hotel,
-      direct,
-      passport,
-    };
-    const next = plans.current[id] ?? {
-      day: 0,
-      checks: [],
-      reminder: "",
-      indoor: [],
-      spent: [],
-      notes: [],
-      direct: false,
-      hotel: false,
-    };
-    update({ ...next, country: id });
+  function show(name: DialogName) {
+    if (name === "search") setField("to");
+    if (name === "planner" || name === "trip" || name === "travelers") {
+      if (trip.to) setPreview("");
+      if (routeIssue(trip)) name = "planner";
+    }
+    setDialog(name);
+  }
+  function pick(f: Field) {
+    setField(f);
+    setDialog("search");
+  }
+  function editTraveler(data: Partial<Traveler>) {
+    setDraft((prev) => editPerson(prev, person, data));
   }
   function go(id: string) {
     show(null);
@@ -149,25 +156,37 @@ export function TripProvider({ children }: { children: ReactNode }) {
       }),
     );
   }
+
   const reset = () => {
-    plans.current = {};
-    setTrip(defaults);
-    setName("");
+    setPerson(0);
+    setPreview("");
+    setDraft(initial);
     go("home");
   };
   return (
     <Context.Provider
       value={{
         trip,
-        country,
-        select,
+        card,
+        deck,
+        sample,
         update,
+        select: setPreview,
         dialog,
         show,
+        field,
+        pick,
+        person,
+        setPerson,
+        editTraveler,
+        confirm,
+        accept: (use) => {
+          setPreview("");
+          setDraft((prev) => confirmLegacy(prev, use));
+        },
         go,
         audio,
-        name,
-        setName,
+        account,
         reset,
         saving,
       }}

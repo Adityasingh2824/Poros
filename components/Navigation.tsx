@@ -152,7 +152,7 @@ function SoundController() {
 }
 
 export function PorosNavigation() {
-  const { name, show, go } = useTrip();
+  const { account: who, show, go } = useTrip();
   const [menu, setMenu] = useState(false);
   const header = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -182,6 +182,14 @@ export function PorosNavigation() {
       <button
         onClick={() => {
           setMenu(false);
+          show("travelers");
+        }}
+      >
+        Check visa requirements
+      </button>
+      <button
+        onClick={() => {
+          setMenu(false);
           go("plan");
         }}
       >
@@ -205,7 +213,7 @@ export function PorosNavigation() {
         show("account");
       }}
     >
-      {name ? "My trip" : "Sign in"}
+      {who?.signedIn ? (who.staff ? "Work queue" : "My trips") : "Sign in"}
     </button>
   );
   return (

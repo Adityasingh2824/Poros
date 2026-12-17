@@ -29,12 +29,13 @@ export function OceanEnvironment({ children }: { children: React.ReactNode }) {
 // Each stop is in document space. The boat follows native scrolling on a separate layer.
 // Its size and its screen position come from the same measured scene intervals.
 export function GuidingBoat() {
-  const { country, trip, audio } = useTrip();
+  const { card: country, trip, audio, sample } = useTrip();
+  const journalOnly = !!trip.to && !sample;
   const boat = useRef<HTMLDivElement>(null);
   const destination = useRef(country.id);
   useEffect(() => {
     destination.current = country.id;
-  }, [country]);
+  }, [country.id]);
   useEffect(() => {
     const node = boat.current!;
     node.style.width = "168px";
@@ -306,7 +307,7 @@ export function GuidingBoat() {
       cancelAnimationFrame(frame);
       motion.removeEventListener("change", draw);
     };
-  }, [audio]);
+  }, [audio, journalOnly]);
   useEffect(() => {
     window.dispatchEvent(new Event("scroll"));
   }, [country.id]);

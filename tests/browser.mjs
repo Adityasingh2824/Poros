@@ -86,36 +86,44 @@ try {
   await page.mouse.up();
   assert.equal(await page.locator("h1 span").textContent(), "Italy");
   await click("Explore destinations");
-  const popup = page.locator("dialog");
+  const popup = page.getByRole("dialog");
+  const search = popup.getByRole("combobox", {
+    name: "Search city, airport or country",
+  });
   await shot("picker");
-  await page.getByLabel("Search destinations").fill("Bali");
-  await popup.locator(".place-list button").first().click();
-  await page.waitForFunction(
-    () => document.querySelector("h1 span").textContent === "Indonesia",
-  );
-  await click("Destinations", page.locator("header"));
-  await popup
-    .locator(".place-list button")
-    .filter({ hasText: "Singapore" })
-    .click();
-  await click("Plan my trip", page.locator(".intro"));
+  await search.fill("Bali");
+  await popup.getByRole("option", { name: /Ubud.*Bali.*Indonesia/ }).click();
+  await click("Close dialog", popup);
+  assert.equal(await page.locator("h1 span").textContent(), "Ubud");
+  await click("Destinations", page.getByRole("banner"));
+  await popup.getByRole("option", { name: /Singapore/ }).click();
   await shot("onboard");
-  await popup.locator("select").first().selectOption("Mumbai");
+  await popup.getByRole("button", { name: /^Leaving from/ }).click();
+  await search.fill("Mumbai");
+  await popup
+    .getByRole("option", { name: /^Mumbai .*India/ })
+    .first()
+    .click();
   await click("Add traveler", popup);
-  await popup.locator("[type=date]").nth(0).fill("2028-03-10");
-  await popup.locator("[type=date]").nth(1).fill("2028-03-14");
+  await popup.getByRole("button", { name: /Travel dates/ }).click();
+  await popup.getByLabel("Departure").fill("2028-03-10");
+  await popup.getByLabel("Return").fill("2028-03-14");
+  await click("Save dates", popup);
+  await click("Edit budget, interests and pace", popup);
   await popup.getByLabel("Total budget in dollars").fill("2500");
   await click("Food", popup);
-  await popup.locator(".pace select").selectOption("Full");
-  await click("Find my destinations", popup);
   await popup
-    .locator(".results button")
-    .filter({ hasText: "Singapore" })
-    .click();
+    .getByRole("combobox", { name: "Travel pace" })
+    .selectOption("Full");
+  await click("Save preferences", popup);
+  await click("I’m flexible", popup);
+  await popup.getByRole("button", { name: /Singapore/ }).click();
+  await click("Continue", popup);
+  await click("Preview my trip", popup);
   await shot("summary");
   assert.match(await popup.textContent(), /117.30/);
-  await click("Prepare travel documents", popup);
-  await page.locator(".task input").first().check();
+  await click("Open preparation checklist", popup);
+  await page.getByRole("checkbox", { name: /Check passport validity/ }).check();
   await click("Set a preparation reminder");
   await page.locator("input[type=datetime-local]").fill("2028-02-05T10:30");
   assert.ok(
@@ -128,11 +136,13 @@ try {
   await click("Swap morning activity");
   assert.match(await page.locator(".stops").textContent(), /National Gallery/);
   await click("Flights & stay");
-  await page.locator(".transport button").nth(1).click();
-  await page.locator(".transport button").nth(3).click();
+  await page.getByRole("button", { name: /Nonstop/ }).click();
+  await page.getByRole("button", { name: /Central hotel/ }).click();
   await click("Journal");
-  await page.locator(".journal textarea").fill("Take the waterfront walk");
-  await page.locator(".journal input").fill("21");
+  await page
+    .getByRole("textbox", { name: "Notes for day 2" })
+    .fill("Take the waterfront walk");
+  await page.getByRole("spinbutton", { name: /Group spending/ }).fill("21");
   await click("Day 1");
   await click("Day plan");
   await page
@@ -159,16 +169,32 @@ try {
   await page.waitForTimeout(200);
   await shot("party");
   await click("Sign in");
-  await popup.locator("input").fill("Maya");
-  await click("Continue with demo profile");
+  // Real sign-in replaced the demo profile: no name is kept in the browser.
+  await popup
+    .getByRole("link", { name: /Sign in with email|Go to my trips/ })
+    .or(popup.getByText("Accounts aren’t available on this server"))
+    .first()
+    .waitFor();
+  assert.equal(await popup.getByText("Continue with demo profile").count(), 0);
   await page.keyboard.press("Escape");
+  assert.deepEqual(
+    await page.evaluate(() =>
+      Object.keys(JSON.parse(localStorage.getItem("poros-trip-v2"))).sort(),
+    ),
+    ["confirm", "plans", "trip"],
+  );
   await page.reload({ waitUntil: "networkidle", timeout: 30000 });
   assert.equal(await page.locator("h1 span").textContent(), "Singapore");
-  assert.ok(await page.locator(".task input").first().isChecked());
+  assert.equal(
+    await page
+      .getByRole("checkbox", { name: /Check passport validity/ })
+      .isChecked(),
+    false,
+  );
   await click("Day 2");
   await click("Journal");
   assert.equal(
-    await page.locator(".journal textarea").inputValue(),
+    await page.getByRole("textbox", { name: "Notes for day 2" }).inputValue(),
     "Take the waterfront walk",
   );
   console.log(
