@@ -7,6 +7,10 @@ import { specialistCase } from "@/lib/server/cases";
 import { findingAction } from "@/app/actions";
 import { countryByCode } from "@/lib/geo";
 import "../../../account.css";
+import "../../../reviews.css";
+import { Reviewer } from "@/components/account/ReviewDesk";
+import { specialistView } from "@/lib/server/specialists";
+import { Denied } from "@/lib/server/trips";
 
 export const metadata: Metadata = { title: "Assigned application — Poros", robots: { index: false } };
 
@@ -17,7 +21,17 @@ export default async function Page({ params }: PageProps<"/staff/cases/[id]">) {
   const actor = await requireActor("/staff/cases/" + id);
   if (actor.staffRole !== "specialist") notFound();
   const view = await specialistCase(s, actor, id);
-  if (!view) notFound();
+  if (!view) {
+    const review = await specialistView(s, actor, id).catch((e) => {
+      if (e instanceof Denied) notFound();
+      throw e;
+    });
+    return (
+      <Shell actor={actor} testMode={s.cfg.testMode} wide>
+        <Reviewer review={review} />
+      </Shell>
+    );
+  }
   const invitations = view.files.filter((f) => f.document.startsWith("inv"));
   const newest = invitations.at(-1);
   return (
@@ -65,7 +79,9 @@ export default async function Page({ params }: PageProps<"/staff/cases/[id]">) {
         <form action={findingAction} className="acct-card">
           <input type="hidden" name="case" value={id} />
           <input type="hidden" name="version" value={newest.version} />
-          <p>Record your finding on invitation v{newest.version}. Poros applies the result to the traveler’s draft.</p>
+          <p>
+            Record your finding on invitation v{newest.version}. Poros applies the result to the traveler’s draft.
+          </p>
           <button className="btn dark">Record finding for v{newest.version}</button>
         </form>
       )}

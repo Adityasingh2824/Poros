@@ -63,7 +63,7 @@ type TravelState = {
   saving: boolean;
 };
 // Who is signed in, read from the server. Null until known.
-export type AccountState = { available: boolean; name: string; staff: boolean; signedIn: boolean } | null;
+export type AccountState = { available: boolean; sandbox: boolean; name: string; staff: boolean; signedIn: boolean } | null;
 const Context = createContext<TravelState | null>(null);
 export function useTrip() {
   return useContext(Context)!;
@@ -110,7 +110,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
     fetch("/api/session", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((a) => a && setAccount(a))
-      .catch(() => setAccount({ available: false, name: "", staff: false, signedIn: false }));
+      .catch(() => setAccount({ available: false, sandbox: false, name: "", staff: false, signedIn: false }));
     return () => {
       document.removeEventListener("visibilitychange", handleVisibility);
       audio.current?.destroy();

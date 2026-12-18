@@ -226,13 +226,19 @@ export const money = (n: number, exact = false) =>
   }).format(n);
 
 // Work in integer cents so the group saving is applied exactly once.
+export function passPrice(count: number) {
+  if (!Number.isSafeInteger(count) || count < 1 || !Number.isSafeInteger(count * 6900))
+    throw new RangeError("Choose a valid number of travelers.");
+  const base = 6900;
+  const each = count >= 2 ? (base * 85) / 100 : base;
+  return { currency: "USD" as const, each, total: count * each, discount: count * (base - each) };
+}
 export function pricing(count: number) {
-  const base = count * 6900;
-  const discount = count > 1 ? count * 1035 : 0;
+  const { total, discount } = passPrice(count);
   return {
-    original: base / 100,
+    original: (total + discount) / 100,
     saved: discount / 100,
-    total: (base - discount) / 100,
+    total: total / 100,
   };
 }
 export type Traveler = {
@@ -242,6 +248,8 @@ export type Traveler = {
   docType: string;
   purpose: string;
   hostAddress: string;
+  existingPermission: string;
+  transit: string[];
   checks: number[];
   reminder: string;
 };
@@ -253,6 +261,8 @@ export function emptyTraveler(): Traveler {
     docType: "",
     purpose: "",
     hostAddress: "",
+    existingPermission: "",
+    transit: [],
     checks: [],
     reminder: "",
   };

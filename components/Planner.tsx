@@ -200,7 +200,7 @@ export function VisaPreparation() {
     <section className="scene stage preparation" id="prepare" tabIndex={-1}>
       <div className="spread">
         <div className="chapter">
-          <h2>Leave the paperwork to us.</h2>
+          <h2>Know what to check.</h2>
           <p>
             From your first passport check to the day of your appointment, keep
             track of what’s still on your list.
@@ -323,7 +323,7 @@ export function PricingCalculator() {
             with you?
           </h2>
           <p>
-            Preview the trip pass for planning and document preparation. Bring
+            Preview the trip pass for planning and available entry help. Bring
             someone and you’ll save 15% on the whole service fee.
           </p>
         </div>

@@ -40,7 +40,7 @@ async function signIn(who, step = 0) {
 }
 before(async () => {
   db = pgliteDb(await PGlite.create());
-  assert.deepEqual(await migrate(db), ["0001_core.sql", "0002_policies.sql"]);
+  assert.deepEqual(await migrate(db), ["0001_core.sql", "0002_policies.sql", "0003_pass.sql", "0004_reviews.sql"]);
   assert.deepEqual(await migrate(db), []);
   seeded = await seed(db, key);
   ctx = { db, store };

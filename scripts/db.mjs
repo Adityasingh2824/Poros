@@ -19,7 +19,8 @@ function loadEnv() {
     if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2];
   }
 }
-const port = 54329;
+const ephemeral = cmd === "serve" && process.argv.includes("--temporary");
+const port = ephemeral ? 54339 : 54329;
 
 // Status byte of the last ReadyForQuery ('Z') message in a backend response:
 // I = idle, T = in transaction, E = failed transaction. Null if none.
@@ -97,8 +98,8 @@ if (cmd === "setup") {
 } else if (cmd === "serve") {
   const { PGlite } = await import("@electric-sql/pglite");
   const { PGLiteSocketServer } = await import("@electric-sql/pglite-socket");
-  mkdirSync(resolve(root, ".data"), { recursive: true });
-  const db = await PGlite.create(resolve(root, ".data/pglite"));
+  if (!ephemeral) mkdirSync(resolve(root, ".data"), { recursive: true });
+  const db = await PGlite.create(ephemeral ? undefined : resolve(root, ".data/pglite"));
   const server = new PGLiteSocketServer({ db, port, host: "127.0.0.1", maxConnections: 16 });
   // PGlite is one database session. The bundled queue can interleave the
   // messages of two clients mid-query, so hand the session to one client at

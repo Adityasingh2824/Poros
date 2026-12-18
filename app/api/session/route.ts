@@ -8,6 +8,7 @@ export async function GET() {
   return Response.json(
     {
       available,
+      sandbox: !!server()?.cfg.testMode,
       signedIn: !!actor,
       name: actor?.displayName ?? "",
       staff: !!actor?.staffRole,

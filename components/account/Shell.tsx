@@ -26,8 +26,8 @@ export function Shell({
         <p className="acct-test" role="note">
           <FlaskConical size={16} aria-hidden="true" />
           <span>
-            <strong>Test mode.</strong> Fictional people and documents only. Messages go to a local outbox; nothing is
-            filed, paid or sent.
+            <strong>Test mode.</strong> Fictional data and simulated services only. No real payments, filings,
+            bookings or messages.
           </span>
         </p>
       )}

@@ -8,6 +8,8 @@ import { getTrip } from "@/lib/server/trips";
 import { saveDetailsAction, inviteAction, startCaseAction } from "@/app/actions";
 import { countries, countryByCode } from "@/lib/geo";
 import { purposes } from "@/lib/visa/form";
+import { planFor } from "@/lib/server/offers";
+import { EntryQuestions } from "@/components/Preview";
 import "../../account.css";
 
 export const metadata: Metadata = { title: "Trip — Poros", robots: { index: false } };
@@ -24,6 +26,7 @@ export default async function Page({ params, searchParams }: PageProps<"/trips/[
   const trip = /^[0-9a-f-]{36}$/.test(id) ? await getTrip(s.db, actor, id) : null;
   if (!trip) notFound();
   const d = trip.details;
+  const plan = planFor(trip);
   const destination = trip.legs.find((l) => l.kind === "destination");
   const open = trip.cases.find((c) => c.status !== "Ready for final review");
   return (
@@ -47,6 +50,14 @@ export default async function Page({ params, searchParams }: PageProps<"/trips/[
           {trip.themes.length ? " · " + trip.themes.join(", ") : ""}
         </p>
       </div>
+
+      {trip.you.traveler && !actor.staffRole && <section className="acct-card pass-invite">
+        <div>
+          <h2>Free preview & trip pass</h2>
+          <p>See your sample day, costs and preliminary entry checks. You can keep planning without a pass.</p>
+        </div>
+        <Link className="btn dark" href={"/trips/" + id + "/pass"}>View preview & pass</Link>
+      </section>}
 
       <section className="acct-card next" aria-labelledby="next-title">
         <h2 id="next-title">Your next task</h2>
@@ -123,16 +134,18 @@ export default async function Page({ params, searchParams }: PageProps<"/trips/[
             </label>
             <label>
               Travel document
-              <select name="documentType" defaultValue={d?.documentType || "Ordinary passport"}>
+              <select name="documentType" defaultValue={d?.documentType ?? ""}>
+                <option value="">Choose a document type</option>
                 {docTypes.map((t) => (
                   <option key={t}>{t}</option>
                 ))}
               </select>
             </label>
             <label>
-              Nationality, if different from the issuing country
+              Nationality used for this journey
               <select name="nationality" defaultValue={d?.nationality ?? ""}>
-                <option value="">Same as issuing country</option>
+                <option value="">Choose a nationality</option>
+                <option value="unknown">Stateless or unspecified</option>
                 {countries.map((c) => (
                   <option key={c.code} value={c.code}>
                     {c.name}
@@ -160,6 +173,7 @@ export default async function Page({ params, searchParams }: PageProps<"/trips/[
                 ))}
               </select>
             </label>
+            <EntryQuestions trip={plan} sandbox={s.cfg.testMode} answers={d ?? {transit: [], existingPermission: ""}} />
             <label>
               Host address (only when visiting family or friends)
               <input name="hostAddress" defaultValue={d?.hostAddress ?? ""} maxLength={180} autoComplete="off" />

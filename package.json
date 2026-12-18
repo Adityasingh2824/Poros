@@ -11,6 +11,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:global": "node tests/global-browser.mjs",
+    "test:passes": "node tests/pass-browser.mjs",
+    "test:reviews": "node tests/reviews-browser.mjs",
     "test:visa": "node tests/visa-browser.mjs",
     "eval:visa": "node scripts/visa-eval.mjs",
     "test:visual": "node tests/render.mjs",
@@ -29,7 +31,8 @@
     "next": "^16",
     "pg": "^8.23.1",
     "react": "^19",
-    "react-dom": "^19"
+    "react-dom": "^19",
+    "stripe": "^23.4.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

@@ -4,8 +4,12 @@ import { hydrate, strip, save, evidenceKey, type Ctx, type Stored } from "./case
 import { logEvent } from "./log.ts";
 import { modelConfig, runBaseline, runModel } from "../visa/adapter.ts";
 import * as v from "../visa/case.ts";
+import { reconcilePayment, reconcileRefund } from "./payments.ts";
+import type { Config } from "./config.ts";
+import { processDocument, sweepDocuments } from "./document-jobs.ts";
+import { erase } from "./documents.ts";
 
-export type WorkerCtx = Ctx & { appUrl: string; testMode: boolean; now?: () => string };
+export type WorkerCtx = Ctx & { appUrl: string; testMode: boolean; cfg?: Config; now?: () => string };
 type Result = string;
 const time = (ctx: WorkerCtx) => (ctx.now ? ctx.now() : new Date().toISOString());
 
@@ -20,7 +24,7 @@ async function event(q: Q, caseId: string | null, action: string, refs: object =
 // person who asked, whose account is still active.
 async function owner(q: Q, caseId: string, account: string) {
   const r = await q.query<{ ok: boolean }>(
-    `select c.account_id = $2 and a.deleted_at is null ok from cases c join accounts a on a.id = c.account_id where c.id = $1`,
+    `select c.account_id = $2 and a.deleted_at is null ok from cases c join accounts a on a.id = c.account_id where c.id = $1 and c.fixture <> 'documents'`,
     [caseId, account],
   );
   return r.rows[0]?.ok === true;
@@ -164,6 +168,7 @@ async function deleteAccount(ctx: WorkerCtx, job: Job): Promise<Result> {
 }
 async function sweep(ctx: WorkerCtx): Promise<Result> {
   return asSystem(ctx.db, async (q) => {
+    await sweepDocuments(q);
     const ids = await q.query("delete from verified_identities where expires_at < now() returning id");
     await q.query("delete from login_links where expires_at < now() - interval '1 day'");
     await q.query("delete from sessions where expires_at < now() - interval '30 days' or revoked_at < now() - interval '30 days'");
@@ -171,6 +176,21 @@ async function sweep(ctx: WorkerCtx): Promise<Result> {
   });
 }
 const handlers: Record<string, (ctx: WorkerCtx, job: Job) => Promise<Result>> = {
+  "document.scan": async (ctx, job) => {
+    if (!ctx.cfg || !ctx.testMode) throw new Error("Sandbox disabled");
+    return processDocument({ ...ctx, cfg:ctx.cfg }, String(job.refs.case), String(job.refs.evidence));
+  },
+  "document.erase": (ctx, job) => asSystem(ctx.db, q => erase(q, ctx.store, String(job.refs.evidence))),
+  "pass.reconcile": async (ctx, job) => {
+    if (!ctx.testMode || !ctx.cfg) throw new Error("Sandbox disabled");
+    await reconcilePayment({ db: ctx.db, cfg: ctx.cfg }, String(job.refs.order));
+    return "checked test checkout";
+  },
+  "pass.refund": async (ctx, job) => {
+    if (!ctx.testMode || !ctx.cfg) throw new Error("Sandbox disabled");
+    await reconcileRefund({ db: ctx.db, cfg: ctx.cfg }, String(job.refs.refund));
+    return "checked test refund";
+  },
   "case.prepare": prepare,
   "notify.task": notify,
   "profile.capture_identity": capture,
@@ -189,7 +209,7 @@ export async function runOnce(ctx: WorkerCtx, worker: string, leaseSeconds = 60)
     const owned = await complete(ctx.db, job, worker);
     logEvent("job.done", { job: job.id, kind: job.kind, attempt: job.attempts, ms: Date.now() - t, reason: result, status: owned ? "done" : "lease lost" });
   } catch (e) {
-    const reason = e instanceof Error ? e.message : "error";
+    const reason = job.kind.startsWith("document.") ? "Check private file processing" : job.kind.startsWith("pass.") ? "Check test provider reconciliation" : e instanceof Error ? e.message : "error";
     const dead = await fail(ctx.db, job, worker, reason);
     logEvent("job.failed", { job: job.id, kind: job.kind, attempt: job.attempts, ms: Date.now() - t, status: dead ? "dead" : "retry", reason });
   }

@@ -1,5 +1,6 @@
 import { server, currentActor } from "@/lib/server/next";
 import { readEvidence } from "@/lib/server/cases";
+import { reviewFile } from "@/lib/server/specialists";
 
 // The only way to download a stored file. Access is checked on every
 // request; a copied or guessed link returns the same 404 as a missing file.
@@ -11,7 +12,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/evidence/[id]">
   if (!s || !actor) return notFound();
   if (actor.staffRole && actor.level < 2) return notFound();
   const { id } = await ctx.params;
-  const file = await readEvidence(s, actor, id);
+  const file = (await readEvidence(s, actor, id)) ?? (await reviewFile(s, actor, id));
   if (!file) return notFound();
   return new Response(new Uint8Array(file.bytes), {
     headers: {
