@@ -1,0 +1,292 @@
+/* Shared preview, account receipt and local provider. */
+.pass-page,
+.pass-layout,
+.pass-content,
+.pass-ticket,
+.preview-pair,
+.preview-block,
+.pass-resolution,
+.pass-break,
+.entry-result,
+.plan-clock,
+.checkout-simulator form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+.pass-page {
+  gap: 20px;
+}
+.pass-page .acct-link,
+.checkout-simulator .acct-link {
+  justify-self: start;
+}
+.pass-page .btn,
+.checkout-simulator .btn,
+.preview-optional .btn,
+.pass-invite .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  text-align: center;
+  white-space: normal;
+  padding: 12px 19px;
+  min-height: 48px;
+  font-size: 1rem;
+  border-radius: 28px;
+}
+.acct .pass-invite {
+  background: #e2f7fc;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 18px;
+}
+.pass-hero {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(105deg, #dff6ff 5%, #a9e6fa 92%);
+  padding: 26px 32px;
+  min-height: 158px;
+}
+.pass-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: ellipse(40% 23% at 92% 100%);
+  background: url(/art/sea.webp) center 84% / 54%;
+}
+.pass-hero div {
+  position: relative;
+  min-width: 0;
+}
+.pass-hero img {
+  position: absolute;
+  right: 6%;
+  bottom: 8%;
+  width: 165px;
+}
+.pass-hero div {
+  width: calc(100% - 215px);
+}
+.acct .pass-hero h1 {
+  margin: 7px 0 8px;
+}
+.pass-kicker {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 760;
+  font-size: 0.77rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.pass-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(338px, 34%);
+  gap: 22px;
+  align-items: start;
+}
+.pass-content {
+  gap: 18px;
+}
+.preview-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.preview-block,
+.pass-ticket,
+.pass-resolution {
+  padding: 21px;
+  border-radius: 17px;
+  background: white;
+  border: 1px solid #cedeeb;
+  gap: 11px;
+  line-height: 1.48;
+  font-size: 0.95rem;
+}
+.preview-block h2,
+.preview-block h3,
+.pass-entry h2,
+.pass-resolution h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  line-height: 1.14;
+}
+.preview-block svg {
+  flex: none;
+}
+.preview-block small,
+.pass-ticket small,
+.entry-result details {
+  font-size: 0.865rem;
+  color: #375872;
+}
+.entry-result {
+  gap: 5px;
+  line-height: 1.48;
+}
+.entry-result > strong {
+  color: #086456;
+}
+.pass-page summary,
+.trip-preview summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 4px 0;
+}
+.pass-page .preview-block h3,
+.trip-preview .preview-block h3 {
+  font-size: 1.15rem;
+  letter-spacing: -0.035em;
+  margin: 0 0 3px;
+}
+.pass-line {
+  display: flex;
+  gap: 4px 14px;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.pass-line.subtotal {
+  border-top: 1px solid #c7d9e4;
+  padding-top: 10px;
+}
+.pass-line.savings {
+  color: #086456;
+}
+.plan-clock {
+  list-style: none;
+  gap: 12px;
+}
+.plan-clock li {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+}
+.plan-clock time {
+  font-variant-numeric: tabular-nums;
+  color: #17655c;
+  font-weight: 700;
+}
+.pass-ticket {
+  background: #fff8e8;
+  border: 1px solid #e2c990;
+  padding: 24px;
+  gap: 13px;
+  box-shadow: 0 5px 0 #eac97449;
+}
+.pass-ticket .pass-kicker {
+  color: #754614;
+}
+.acct .pass-ticket h2 {
+  font-size: 1.8rem;
+  margin: 0;
+}
+.pass-ticket .btn {
+  width: 100%;
+}
+.pass-break {
+  border-block: 1px dashed #c7aa66;
+  gap: 8px;
+  padding: 15px 0;
+}
+.pass-person {
+  padding-top: 9px;
+  border-top: 1px solid #e8d8b6;
+}
+.pass-person p {
+  margin-top: 3px;
+}
+.pass-total {
+  font-weight: 720;
+  align-items: center;
+}
+.pass-total strong {
+  font: 750 1.85rem var(--display);
+  letter-spacing: -0.04em;
+}
+.pass-resolution {
+  background: #ecf9f6;
+  border-color: #89cdc4;
+}
+.pass-resolution h3 {
+  margin: 7px 0 0;
+}
+.acct .checkout-simulator {
+  max-width: 510px;
+  margin: 5vh auto;
+  gap: 20px;
+}
+.modal.trip:not(.account) {
+  max-width: min(94vw, 836px);
+}
+.trip-preview .preview-block {
+  padding: 15px;
+  font-size: 0.91rem;
+}
+.trip-preview .preview-optional {
+  background: #fff8e8;
+  border-color: #e2c990;
+}
+.trip-preview .entry-person .entry-result {
+  margin: 9px 0;
+}
+.trip-preview .preview-optional .btn {
+  justify-self: start;
+}
+@media (max-width: 1060px) {
+  .pass-layout .preview-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 820px) {
+  .pass-layout,
+  .preview-pair,
+  .acct .pass-invite {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pass-hero {
+    padding: 20px;
+  }
+  .pass-hero div {
+    width: 100%;
+  }
+  .pass-hero img {
+    width: 82px;
+    right: 12px;
+    bottom: 7px;
+  }
+  .pass-hero div p:last-child {
+    max-width: calc(100% - 75px);
+    font-size: 0.9rem;
+  }
+  .pass-hero::before {
+    clip-path: ellipse(32% 11% at 100% 100%);
+  }
+  .pass-hero h1 {
+    max-width: calc(100% - 70px);
+  }
+  .pass-layout,
+  .pass-page {
+    gap: 14px;
+  }
+  .pass-page .preview-block,
+  .pass-ticket,
+  .pass-resolution {
+    padding: 17px;
+  }
+  .pass-layout.pending .pass-ticket,
+  .pass-layout.paid:not(:has(.pass-resolution)) .pass-ticket {
+    order: -1;
+  }
+}

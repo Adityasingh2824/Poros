@@ -15,6 +15,8 @@ import * as trips from "@/lib/server/trips";
 import * as cases from "@/lib/server/cases";
 import * as profile from "@/lib/server/profile";
 import { parseAction } from "@/lib/visa/actions";
+import { agree, checkout, checkPayment, localCheckout } from "@/lib/server/payments";
+import { resolvePass } from "@/lib/server/passes";
 
 // Every action checks the session and permissions again on the server.
 // Failures return a short message; nothing private is echoed back.
@@ -89,6 +91,8 @@ export async function saveDetailsAction(f: FormData) {
       residence: text(f, "residence"),
       purpose: text(f, "purpose"),
       hostAddress: text(f, "hostAddress"),
+      existingPermission: text(f, "existingPermission"),
+      transit: f.getAll("transit").map(String),
     });
   } catch (e) {
     back("/trips/" + trip, "error", message(e));
@@ -189,4 +193,40 @@ export async function deleteAccountAction(f: FormData) {
   await profile.requestDeletion(s.db, actor);
   await clearSessionCookie();
   redirect("/?deleted=1");
+}
+
+export async function passAction(f: FormData) {
+  const s = need();
+  const id = text(f, "trip");
+  if (!/^[0-9a-f-]{36}$/.test(id)) redirect("/trips");
+  const path = "/trips/" + id + "/pass";
+  const actor = await requireActor(path);
+  const action = text(f, "action");
+  const token = text(f, "token");
+  let url: string | null = null;
+  try {
+    if (action === "agree" || action === "withdraw")
+      await agree(s, actor, id, token, action === "agree");
+    else if (action === "checkout") url = await checkout(s, actor, id, token);
+    else if (action === "check") url = await checkPayment(s, actor, id);
+    else await resolvePass(s, actor, id, action, token, text(f, "consent"));
+  } catch (e) {
+    back(path, "error", e instanceof trips.Denied ? e.message : "We couldn’t confirm the provider response. Check the existing order before trying again.");
+  }
+  redirect(url || path);
+}
+
+export async function simulateCheckout(f: FormData) {
+  const s = need();
+  const actor = await requireActor("/trips");
+  const id = text(f, "order");
+  const result = text(f, "result");
+  if (!/^[0-9a-f-]{36}$/.test(id) || (result !== "paid" && result !== "expired")) redirect("/trips");
+  let trip = "";
+  try {
+    trip = (await localCheckout(s, actor, id, result)).trip;
+  } catch (e) {
+    back("/sandbox/checkout/" + id, "error", message(e));
+  }
+  redirect("/trips/" + trip + "/pass");
 }

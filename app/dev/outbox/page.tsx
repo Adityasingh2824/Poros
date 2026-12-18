@@ -16,7 +16,7 @@ export default async function Page() {
   const rows = await asSystem(s.db, async (q) =>
     (
       await q.query<{ id: string; to_email: string; subject: string; body: string; created_at: string }>(
-        "select id::text, to_email, subject, body, created_at::text from outbox order by id desc limit 30",
+        "select id::text, to_email, subject, body, created_at::text from outbox o order by o.id desc limit 30",
       )
     ).rows,
   );

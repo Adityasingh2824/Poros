@@ -6,6 +6,9 @@ export type Config = {
   testMode: boolean;
   storageDir: string;
   appUrl: string;
+  checkout: "local" | "stripe" | "off";
+  stripeKey?: string;
+  webhookSecret?: string;
 };
 export function config(env: Record<string, string | undefined> = process.env): Config {
   let secretKey: Buffer | null = null;
@@ -14,6 +17,18 @@ export function config(env: Record<string, string | undefined> = process.env): C
     if (k.length === 32) secretKey = k;
   }
   return {
+    checkout:
+      env.POROS_TEST_MODE !== "1"
+        ? "off"
+        : env.POROS_CHECKOUT === "stripe" &&
+            env.STRIPE_TEST_SECRET_KEY?.startsWith("sk_test_") &&
+            env.STRIPE_TEST_WEBHOOK_SECRET?.startsWith("whsec_")
+          ? "stripe"
+          : !env.POROS_CHECKOUT || env.POROS_CHECKOUT === "local"
+            ? "local"
+            : "off",
+    stripeKey: env.STRIPE_TEST_SECRET_KEY,
+    webhookSecret: env.STRIPE_TEST_WEBHOOK_SECRET,
     databaseUrl: env.DATABASE_URL || null,
     secretKey,
     testMode: env.POROS_TEST_MODE === "1",

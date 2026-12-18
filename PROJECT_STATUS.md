@@ -1,6 +1,81 @@
 # Poros project log
 
-Updated 17 December 2026
+Updated 18 December 2026
+
+## Phase 4 — documents and specialist review
+
+**Sandbox features.** The application uses the existing private trip, coverage and paid pass. All people, files, form editions, specialist credentials, scans and additional prices in this exercise are fictional. No real documents, live charges, filings, bookings, external messages or partner transfers. [Reproduce the flow and review the boundaries](docs/phase-4.md)
+
+### Completed
+
+- Eligible travelers can open a private case from their trip pass. The server rechecks current membership, frozen offer, payment, journey facts, route permissions, form edition and personal review allowance. Unknown or unsupported routes retain planning. The earlier demonstration stays separate.
+- The private upload path accepts only the supplied text fixtures. It checks bytes, extension, MIME type and size, quarantines the object, scans it in the worker and verifies integrity on reads. The removal action revokes access immediately. Expiry, erasure retries and account deletion cover stored versions. Extracted claims do not verify identity.
+- Reviewed sandbox field maps support two English editions and conditional host fields. The traveler sees source versions, changed answers, unresolved issues and the populated draft. A traveler-only declaration and package permissions gate the private practice download. Filing stays disabled.
+- The coordinator sees assigned issues, deadlines, urgency and qualified reviewers. Specialists see the assigned issue and approved evidence only. Replacements, reassignment, expired access, stale decisions and form changes are checked on the server. Mandatory cases stay blocked when a reviewer declines, is unavailable or misses the deadline.
+- The first handoff reserves the traveler's own review. Resolution consumes it once. Corrections stay on the original issue at no extra cost. A separate Kigali practice case starts without documents, waits for a reserved benefit and needs explicit quote approval after the benefit is used. A changed pass cannot revive old sharing grants.
+
+### Evidence
+
+| Local production build | Desktop | Phone |
+| --- | --- | --- |
+| Traveler consent and edited draft | [1440 px](docs/previews/reviews/consent-1440.png) | [390 px](docs/previews/reviews/consent-390.png) |
+| Coordinator queue | [1440 px](docs/previews/reviews/coordinator-1440.png) | [390 px](docs/previews/reviews/coordinator-390.png) |
+| Specialist issue and authorized files | [1440 px](docs/previews/reviews/specialist-1440.png) | [390 px](docs/previews/reviews/specialist-390.png) |
+| Resolution and private history | [1440 px](docs/previews/reviews/history-1440.png) | [390 px](docs/previews/reviews/history-390.png) |
+
+- `npm.cmd test` passed all 49 tests, including [six focused access and workflow checks](tests/reviews.test.mjs). `npm.cmd run typecheck` and `npm.cmd run build` passed with the installed Next.js 16.5.1.
+- [Browser rehearsal](tests/reviews-browser.mjs) and [synthetic review history](docs/previews/reviews/history.json) cover separate traveler, organizer, coordinator and two specialist sessions. Two corrections, replayed consent, edition change, reassignment, a stale finding, private package access and a second destination were exercised. The original issue had five explicit handoffs, one completion and $0.00 in additional charges. Automated accessibility and overflow checks ran at 1440 and 390 pixels. Desktop and mobile captures were inspected.
+- Existing `npm.cmd run test:browser`, `test:global`, `test:visa`, `test:accounts`, `test:passes` and `test:visual` passed on loopback. The route, sound and fallback checks also passed with `node tests/route.mjs`, `node tests/sound.mjs` and `node tests/audio-fallback.mjs`. The optional model was off.
+- During verification, initial type errors were corrected, the test outbox was sorted by numeric ID, the browser check was narrowed to application errors, and a coordinator heading that overflowed on phones was fixed. A fresh rehearsal used mismatched temporary storage paths and the scanner rejected the missing file. The run passed after aligning the site and worker directories. The worker now keeps inaccessible objects quarantined for retry and queues erasure separately for rejected content.
+
+### Changed files
+
+- Application and staff views — `app/cases/[id]/page.tsx`, `app/staff/page.tsx`, `app/staff/cases/[id]/page.tsx`, `app/trips/[id]/pass/page.tsx`, `app/review-actions.ts`, `app/reviews.css`, `components/account/{Documents,ReviewDesk}.tsx`, `app/dev/outbox/page.tsx`.
+- Data and access — `db/migrations/0004_reviews.sql`, `lib/visa/maps.ts`, `lib/server/{review-context,reviews,specialists,documents,document-jobs,cases,jobs,offers,passes}.ts`, `app/api/evidence/[id]/route.ts`, `app/api/cases/[id]/package/route.ts`.
+- Tests and handoff — `package.json`, `tests/{accounts.test,review-fixture,reviews.test,reviews-browser}.mjs`, `docs/phase-4.md`, `docs/fixtures/reviews/`, `docs/previews/reviews/` and this log.
+
+### Remaining work and decisions
+
+Production needs a privacy and retention review, isolated storage and a real scanning service, verified partner scope and availability, reviewed forms and supported languages for each jurisdiction. No approved external processor was available, so only local extraction on fictional text was evaluated. The 4 KB limit, 30-day retention period, 48-hour deadline, single test coordinator, optional Kigali exercise and $30.00 USD separate-review quote are rehearsal choices. Additional-review billing, production prices, staff coverage and escalation policy remain open. The public deployment must keep the test outbox, sandbox accounts and local document store disabled.
+
+## Phase 3 — personalized preview, coverage and sandbox payments
+
+**Sandbox payments only.** No real payments, visa advice, submissions, document transfers, bookings or messages. [Reproduction steps, fictional inputs and provider configuration](docs/phase-3.md)
+
+### Completed
+
+- The public planner shows suggestions, a sample day, separate travel estimates, private preliminary checks and an optional pass. A preview needs no account, upload or card. Unpriced costs remain unknown. Geographic search still works worldwide.
+- A versioned register checks the exact journey and each traveler’s document, nationality, residence, purpose, dates, duration, transit and existing permission. Each capability has separate evidence. Fictional outcomes cover a visitor visa, eVisa, authorization, a visa-free visit with an arrival task, and a personal appearance. Incomplete, conflicting, outdated and unsupported journeys do not grant filing.
+- Saved trips use Phase 2 membership, private details, event history, row policies and jobs. Companions approve showing their service list for group checkout. The organizer pays for the joined group. The server rechecks the people, price and service offer, then stores the payer, terms and allocation in USD cents. A verified payment issues one included review per traveler and trip. Corrections to the original issue are included. No filing, booking or sharing approval follows from payment.
+- Local signed receipts and the optional Stripe test adapter use provider evidence, distinct operation references and duplicate detection. Timeouts can be reconciled by the worker or the payer. The original filing route can be paused independently. A previous unknown attempt blocks both alternatives and refunds. A confirmed submission or refusal is distinct from a lost route. Only the affected traveler can accept a replacement or end their pass. Refunds go to the original payer. Separate charges and reservations stay outside pass refunds.
+
+### Evidence
+
+| Local build | Desktop | Phone |
+| --- | --- | --- |
+| Free preview | [Public](docs/previews/pass/public-preview.png) · [Saved trip](docs/previews/pass/preview-1440.png) | [Preview](docs/previews/pass/preview-390.png) |
+| Checkout simulator | [Checkout](docs/previews/pass/checkout-1440.png) | [Checkout](docs/previews/pass/checkout-390.png) |
+| Payment pending | [Pending](docs/previews/pass/pending-1440.png) | [Pending](docs/previews/pass/pending-390.png) |
+| Active pass | [Active](docs/previews/pass/active-1440.png) | [Active](docs/previews/pass/active-390.png) |
+| Unavailable route | [Choices](docs/previews/pass/unavailable-1440.png) | [Choices](docs/previews/pass/unavailable-390.png) |
+| Confirmed pass refund | [Resolution](docs/previews/pass/refunded-1440.png) | [Resolution](docs/previews/pass/refunded-390.png) |
+
+- `npm.cmd test` passed 43 tests, including nine in [the Phase 3 suite](tests/passes.test.mjs). Verified $69.00, $117.30, $175.95, $234.60 and $293.25 for one to five travelers. In the two-person exercise the original $20.70 saving stayed intact. One $58.65 refund left $58.65 paid, the companion’s review available and $3,141.35 of a $3,200 budget after passes. Repeated notices produced one confirmed refund.
+- `npm.cmd run typecheck` and `npm.cmd run build` passed with the installed Next.js 16.5.1. Browser checks ran on the local production build with a separate temporary PGlite instance, private storage, worker and test outbox.
+- `npm.cmd run test:browser`, `test:global`, `test:visa`, `test:accounts`, `test:passes` and `test:visual` passed. Also passed `node tests/route.mjs`, `node tests/audio-fallback.mjs` and `node tests/sound.mjs`. The new flow checked two sessions, restricted checkout access, the unresolved attempt and companion benefits. Axe and overflow checks passed at 1440 and 390 pixels for all six pass screens. Reviewed desktop and mobile captures. The optional model was off.
+- Initial issues were corrected and rerun. The migration test expected two migrations, Stripe’s installed SDK uses `allowed_payment_method_types`, the missing-order type needed to include the free preview, and Axe needed explicit browser contexts. An accounts rerun timed out on the legacy import. Seeding the old storage keys together away from the planner’s automatic save fixed the test setup. Screenshot inspection also caught an outdated filing label after route loss.
+
+### Changed files
+
+- Public planner and accounts — `app/layout.tsx`, `app/pass.css`, `app/api/session/route.ts`, `app/trips/[id]/page.tsx`, `app/trips/[id]/pass/page.tsx`, `components/Preview.tsx`, `components/TravelerPreview.tsx`, `components/TripContext.tsx`, `components/Planner.tsx`, `components/account/Shell.tsx`, `lib/travel.ts`, `lib/draft.ts`, `lib/coverage.ts`.
+- Server and provider — `app/actions.ts`, `app/api/checkout/webhook/route.ts`, `app/sandbox/checkout/[id]/page.tsx`, `db/migrations/0003_pass.sql`, `lib/server/{trips,config,jobs,offers,passes,payments,provider}.ts`, `scripts/{db,worker}.mjs`, `.env.example`, `package.json` and `package-lock.json`.
+- Tests and handoff — `tests/{accounts.test,accounts-browser,passes.test,pass-browser}.mjs`, `docs/phase-3.md`, `docs/previews/pass/` and this log.
+
+### Remaining access and decisions
+
+- No Stripe merchant test key or endpoint secret was available. The Stripe SDK, synthetic signatures and mocked transport were exercised. An actual hosted Stripe test session, webhook delivery and refund still need merchant access. Live credentials are rejected.
+- Real guidance, preparation, review, filing and tracking remain disabled pending named owners, dated authoritative evidence and partner permission. Official and third-party prices and refund terms are unverified. Supplier integrations, fulfillment of specialist reviews and official decisions belong to later phases.
+- The rehearsal has one group order per trip. Late joiners do not acquire passes from that order. Decide how to price later additions, handle payer removal, retain financial records and resolve provider timeouts beyond the retry window before launch. The illustrative daily plan shows up to 31 days.
 
 ## Phase 2: accounts and private applications
 

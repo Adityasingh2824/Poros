@@ -60,6 +60,8 @@ export function changeDraft(prev: Draft, delta: Partial<Trip>): Draft {
       ...p,
       checks: [],
       reminder: "",
+      existingPermission: "",
+      transit: [],
       hostAddress: old.to?.id !== trip.to?.id ? "" : p.hostAddress,
     }));
   }
@@ -85,13 +87,17 @@ export function editPerson(
       "nationality",
       "purpose",
       "hostAddress",
+      "existingPermission",
+      "transit",
     ].some((field) => field in data);
     return {
       ...p,
       ...data,
       ...(changed ? { checks: [], reminder: "" } : {}),
       ...(data.purpose !== undefined ? { hostAddress: "" } : {}),
-      ...(data.docType === "Ordinary passport" ? { nationality: "" } : {}),
+      ...(data.passport !== undefined || data.docType !== undefined
+        ? { nationality: data.nationality ?? "", existingPermission: "", transit: [] }
+        : {}),
     };
   });
   const next = changeDraft(draft, { travelers });

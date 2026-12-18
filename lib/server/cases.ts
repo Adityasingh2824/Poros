@@ -119,7 +119,7 @@ async function ownCase(q: Q, actor: Actor, caseId: string, lock = false) {
   const row = (
     await q.query<{ id: string; trip_id: string; version: number; fixture: string; title: string; destination_code: string }>(
       `select c.id, c.trip_id, c.version, c.fixture, c.destination_code, t.title from cases c join trips t on t.id = c.trip_id
-       where c.id = $1 and c.account_id = $2 ${lock ? "for update of c" : ""}`,
+       where c.id = $1 and c.account_id = $2 and c.fixture <> 'documents' ${lock ? "for update of c" : ""}`,
       [caseId, actor.accountId],
     )
   ).rows[0];
@@ -341,12 +341,12 @@ export async function specialistWork(ctx: Ctx, actor: Actor) {
   requireStaff(actor, "specialist");
   return asActor(ctx.db, actor, async (q) =>
     (
-      await q.query<{ case_id: string; status: string; issue_summary: string[]; destination_code: string }>(
-        `select s.case_id, c.status, c.issue_summary, c.destination_code from assignments s join cases c on c.id = s.case_id
+      await q.query<{ case_id: string; destination_code: string }>(
+        `select s.case_id, c.destination_code from assignments s join cases c on c.id = s.case_id
          where s.specialist_id = $1 and s.ended_at is null order by s.created_at`,
         [actor.accountId],
       )
-    ).rows.map((r) => ({ ...r, status: statusText(r.status), issues: r.issue_summary.map(issueText) })),
+    ).rows.map((r) => ({ ...r, status: "Assigned", issues: ["Invitation review"] })),
   );
 }
 export async function specialistCase(ctx: Ctx, actor: Actor, caseId: string) {
@@ -361,11 +361,12 @@ export async function specialistCase(ctx: Ctx, actor: Actor, caseId: string) {
     ).rows[0];
     if (!a) return null;
     const meta = (
-      await q.query<{ status: string; issue_summary: string[]; destination_code: string }>(
-        "select status, issue_summary, destination_code from cases where id = $1",
+      await q.query<{ status: string; destination_code: string }>(
+        "select case when status='with-reviewer' then status else 'Assigned' end as status, destination_code from cases where id = $1",
         [caseId],
       )
     ).rows[0];
+    if (!meta) return null;
     const files = (
       await q.query<{ id: string; doc_key: string; version: number; title: string; file_name: string; object_key: string }>(
         `select e.id, e.doc_key, e.version, e.title, e.file_name, e.object_key from evidence e
@@ -378,7 +379,7 @@ export async function specialistCase(ctx: Ctx, actor: Actor, caseId: string) {
       const bytes = await ctx.store.get(f.object_key);
       out.push({ id: f.id, document: f.doc_key, version: f.version, title: f.title, file: f.file_name, pages: bytes ? filePages(bytes.toString("utf8")) : [] });
     }
-    return { status: statusText(meta.status), rawStatus: meta.status, issues: meta.issue_summary.map(issueText), destination: meta.destination_code, files: out };
+    return { status: statusText(meta.status), rawStatus: meta.status, issues: ["Invitation review"], destination: meta.destination_code, files: out };
   });
 }
 export async function specialistFinding(ctx: Ctx, actor: Actor, caseId: string, version: number) {
@@ -390,7 +391,8 @@ export async function specialistFinding(ctx: Ctx, actor: Actor, caseId: string, 
         actor.accountId,
       ])
     ).rows[0];
-    if (!a) throw new Denied("You are not assigned to this application");
+    if (!a || !(await q.query("select 1 from cases where id=$1 and fixture <> 'documents'", [caseId])).rows.length)
+      throw new Denied("You are not assigned to this application");
     await elevate(q);
     const kase = (await q.query<{ version: number }>("select version from cases where id = $1 for update", [caseId])).rows[0];
     const stored = (await q.query<{ state: Stored }>("select state from case_states where case_id = $1", [caseId])).rows[0].state;

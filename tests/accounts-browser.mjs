@@ -231,16 +231,15 @@ try {
   assert.ok((await guest.page.getByText(/could not be found|404/i).count()) > 0);
 
   // Voluntary import of this browser's route, confirming an old default.
-  await guest.page.goto(base + "/");
-  // A browser that last used the earlier version has only the old draft.
-  await guest.page.evaluate(() => localStorage.removeItem("poros-trip-v2"));
   await guest.page.goto(base + "/trips");
-  await guest.page.evaluate(() =>
+  // Seed both keys together away from the planner's asynchronous draft save.
+  await guest.page.evaluate(() => {
+    localStorage.removeItem("poros-trip-v2");
     localStorage.setItem(
       "poros-trip-v1",
       JSON.stringify({ name: "Maya", trip: { from: "New Delhi", country: "japan", passport: "India", budget: 2400 } }),
-    ),
-  );
+    );
+  });
   await guest.page.goto(base + "/trips?import=1");
   const save = guest.page.getByRole("button", { name: "Save to my account" });
   await save.waitFor();

@@ -1,20 +1,23 @@
 "use client";
 import { ChevronDown, Download } from "lucide-react";
 import {
-  estimate,
-  days,
   pricing,
   money,
   itineraryText,
   locations,
   routeIssue,
   travelDates,
-  missingDetails,
-  entryNotice,
-  schedule,
 } from "@/lib/travel";
 import { locationLabel, regions, shortPlace } from "@/lib/geo";
 import { useTrip } from "./TripContext";
+import { assess, registry } from "@/lib/coverage";
+import {
+  EntryQuestions,
+  EntryResult,
+  Costs,
+  DayPlan,
+  Suggestions,
+} from "./Preview";
 import { BackToRoute, CountryOptions } from "./PlacePicker";
 
 export function PersonSwitch() {
@@ -37,7 +40,14 @@ export function PersonSwitch() {
   ) : null;
 }
 export function TravelerDetails() {
-  const { trip: t, editTraveler: edit, person, setPerson, show } = useTrip();
+  const {
+    trip: t,
+    editTraveler: edit,
+    person,
+    setPerson,
+    show,
+    account,
+  } = useTrip();
   const p = t.travelers[person];
   return (
     <div className="global-flow">
@@ -78,7 +88,7 @@ export function TravelerDetails() {
           <option>Other travel document</option>
         </select>
       </label>
-      {p.docType && p.docType !== "Ordinary passport" && (
+      {p.docType && (
         <label>
           Nationality
           <select
@@ -110,6 +120,12 @@ export function TravelerDetails() {
           <option>Visiting family or friends</option>
         </select>
       </label>
+      <EntryQuestions
+        trip={t}
+        answers={p}
+        edit={edit}
+        sandbox={!!account?.sandbox}
+      />
       {p.purpose === "Visiting family or friends" && (
         <label>
           Host address (optional, fictional only)
@@ -149,59 +165,30 @@ export function TravelerDetails() {
   );
 }
 export function Summary() {
-  const { trip: t, sample: d, show, go, setPerson } = useTrip();
-  const costs = d && estimate(d, t);
+  const { trip: t, sample: d, show, go, setPerson, account } = useTrip();
+  const rules = registry(!!account?.sandbox);
   return (
     <div className="global-flow trip-preview">
       <BackToRoute />
       <div>
-        <h2 id="dialog-title">Your trip preview</h2>
+        <h2 id="dialog-title">Your free trip preview</h2>
         <p className="trip-line">{locations(t).map(shortPlace).join(" → ")}</p>
         <p className="route-copy">
           {travelDates(t)} / {t.people}{" "}
           {t.people === 1 ? "traveler" : "travelers"}
         </p>
       </div>
-      <div className="trip-cost">
-        <p>
-          Group budget <strong>{money(t.budget)} USD</strong>
-        </p>
-        <p>
-          Poros pass {t.people > 1 && "(15% off)"}{" "}
-          <strong>{money(pricing(t.people).total, true)}</strong>
-        </p>
-        {costs && d ? (
-          <>
-            <p>
-              Sample {costs.partial ? "subtotal" : "total"} with pass
-              <strong>{money(costs.total, true)}</strong>
-            </p>
-            <span className="fine">
-              {days(t)} days in {d.city},{" "}
-              {costs.rooms
-                ? costs.rooms + (costs.rooms === 1 ? " room" : " rooms")
-                : "staying with a host"}
-              , meals and activities.{" "}
-              {costs.partial
-                ? "Excludes flights."
-                : "Includes sample return flights."}
-            </span>
-          </>
-        ) : (
-          <span className="fine">
-            Local cost estimates aren’t available for this destination.
-          </span>
-        )}
-        {(!costs || costs.partial) && (
-          <strong>Flight estimate unavailable</strong>
-        )}
-        <span className="fine">
-          Demo prices in USD. No payment or reservation.
-        </span>
+      <div className="preview-pair">
+        <Costs trip={t} />
+        <DayPlan trip={t} />
       </div>
       <div>
-        <h4>Entry checks</h4>
-        <p className="route-copy">{entryNotice}</p>
+        <h3>Preliminary entry checks</h3>
+        <p className="route-copy">
+          We haven't verified real visa services. Any matches below are
+          fictional exercises. Only the authority decides entry. Approval is
+          never guaranteed.
+        </p>
         {t.travelers.map((p, i) => (
           <div className="entry-person" key={i}>
             <div className="route-actions">
@@ -221,9 +208,7 @@ export function Summary() {
               {p.residence ? "Resident in " + regions[p.residence] + ". " : ""}
               {p.purpose && p.purpose + "."}
             </p>
-            {missingDetails(p) && (
-              <p className="fine">Still needed — {missingDetails(p)}.</p>
-            )}
+            <EntryResult result={assess(t, p, rules)} />
             {t.stops.map((s, i) => (
               <p className="fine" key={i}>
                 Check transit conditions for {locationLabel(s)}.
@@ -245,19 +230,42 @@ export function Summary() {
           Uses two fictional travelers and a fictional form, not this trip.
         </p>
       </div>
-      <div>
-        <h4>{d ? "A sample day in " + d.city : "Your travel journal"}</h4>
-        {d ? (
-          schedule(d, t, 0).map((item) => (
-            <p className="route-copy" key={item.time}>
-              {item.time} / {item.name}
-            </p>
-          ))
+      <Suggestions trip={t} />
+      <div className="preview-block preview-optional">
+        <div className="pass-line">
+          <strong>Optional trip pass {t.people > 1 && "· 15% off"}</strong>
+          <strong>{money(pricing(t.people).total, true)} USD</strong>
+        </div>
+        <p>
+          $69 per traveler per trip. Includes daily plans and one specialist
+          review each, with corrections to the original issue. Review can only
+          be used on a supported route.
+        </p>
+        <p>
+          Keep planning for free. No upload or card required. Paying never
+          authorizes sharing, filing or booking.
+        </p>
+        {account?.sandbox && !account.staff ? (
+          <>
+            <a
+              className="btn dark"
+              href={
+                account.signedIn
+                  ? "/trips?import=1"
+                  : "/sign-in?next=%2Ftrips%3Fimport%3D1"
+              }
+            >
+              {account.signedIn
+                ? "Save route & review passes"
+                : "Sign in to explore test checkout"}
+            </a>
+            <small>
+              Save your route and invite your group first. Each traveler adds
+              their own private answers. The final price uses joined travelers.
+            </small>
+          </>
         ) : (
-          <p className="route-copy">
-            There’s no sample day for this destination yet. Add your own stops,
-            notes and expenses.
-          </p>
+          <small>Purchases are disabled outside the test environment.</small>
         )}
       </div>
       <button className="btn dark" onClick={() => go("itinerary")}>

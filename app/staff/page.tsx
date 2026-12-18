@@ -7,6 +7,9 @@ import { coordinatorQueue, specialistWork } from "@/lib/server/cases";
 import { assignAction } from "@/app/actions";
 import { countryByCode } from "@/lib/geo";
 import "../account.css";
+import "../reviews.css";
+import { ReviewQueue } from "@/components/account/ReviewDesk";
+import { reviewQueue } from "@/lib/server/specialists";
 
 export const metadata: Metadata = { title: "Work queue — Poros", robots: { index: false } };
 const country = (c: string) => countryByCode(c)?.name ?? c;
@@ -19,6 +22,7 @@ export default async function Page({ searchParams }: PageProps<"/staff">) {
   if (!s) redirect("/sign-in");
   const actor = await requireActor("/staff");
   if (!actor.staffRole) redirect("/trips");
+  const items = await reviewQueue(s, actor);
   const shell = { actor, testMode: s.cfg.testMode, notice: one(q.notice), error: one(q.error), wide: true };
   if (actor.staffRole === "coordinator") {
     const { cases, specialists } = await coordinatorQueue(s, actor);
@@ -31,57 +35,60 @@ export default async function Page({ searchParams }: PageProps<"/staff">) {
             You see each application’s status and the kind of issue, never its documents or answers.
           </p>
         </div>
-        <div className="acct-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Traveler</th>
-                <th scope="col">Destination</th>
-                <th scope="col">Status</th>
-                <th scope="col">Issues</th>
-                <th scope="col">Specialist</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cases.map((c) => (
-                <tr key={c.id}>
-                  <td>{c.traveler}</td>
-                  <td>{country(c.destination_code)}</td>
-                  <td>
-                    {c.status}
-                    <br />
-                    <span className="acct-fine">{c.next_action}</span>
-                  </td>
-                  <td>{c.issues.length ? c.issues.join("; ") : "None"}</td>
-                  <td>
-                    {c.status === "Paused — with your coordinator" || c.specialist ? (
-                      <form className="acct-row" action={assignAction}>
-                        <input type="hidden" name="case" value={c.id} />
-                        <label className="sr-only" htmlFor={"sp-" + c.id}>
-                          Specialist for {c.traveler}
-                        </label>
-                        <select id={"sp-" + c.id} name="specialist" defaultValue={c.specialist ?? ""} required>
-                          <option value="" disabled>
-                            Choose
-                          </option>
-                          {specialists.map((x) => (
-                            <option key={x.id} value={x.id}>
-                              {x.display_name}
-                            </option>
-                          ))}
-                        </select>
-                        <button className="btn small secondary">{c.specialist ? "Reassign" : "Assign"}</button>
-                      </form>
-                    ) : (
-                      <span className="acct-fine">Not needed</span>
-                    )}
-                  </td>
+        <ReviewQueue items={items} coordinator />
+        {cases.length > 0 && (
+          <div className="acct-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Traveler</th>
+                  <th scope="col">Destination</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Issues</th>
+                  <th scope="col">Specialist</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {cases.length === 0 && <p className="muted">Nothing is waiting.</p>}
+              </thead>
+              <tbody>
+                {cases.map((c) => (
+                  <tr key={c.id}>
+                    <td>{c.traveler}</td>
+                    <td>{country(c.destination_code)}</td>
+                    <td>
+                      {c.status}
+                      <br />
+                      <span className="acct-fine">{c.next_action}</span>
+                    </td>
+                    <td>{c.issues.length ? c.issues.join("; ") : "None"}</td>
+                    <td>
+                      {c.status === "Paused — with your coordinator" || c.specialist ? (
+                        <form className="acct-row" action={assignAction}>
+                          <input type="hidden" name="case" value={c.id} />
+                          <label className="sr-only" htmlFor={"sp-" + c.id}>
+                            Specialist for {c.traveler}
+                          </label>
+                          <select id={"sp-" + c.id} name="specialist" defaultValue={c.specialist ?? ""} required>
+                            <option value="" disabled>
+                              Choose
+                            </option>
+                            {specialists.map((x) => (
+                              <option key={x.id} value={x.id}>
+                                {x.display_name}
+                              </option>
+                            ))}
+                          </select>
+                          <button className="btn small secondary">{c.specialist ? "Reassign" : "Assign"}</button>
+                        </form>
+                      ) : (
+                        <span className="acct-fine">Not needed</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {cases.length === 0 && !items.length && <p className="muted">Nothing is waiting.</p>}
       </Shell>
     );
   }
@@ -96,6 +103,7 @@ export default async function Page({ searchParams }: PageProps<"/staff">) {
           assignment is reassigned.
         </p>
       </div>
+      <ReviewQueue items={items} />
       <ul className="acct-list">
         {work.map((w) => (
           <li key={w.case_id} className="acct-card">
@@ -108,7 +116,7 @@ export default async function Page({ searchParams }: PageProps<"/staff">) {
           </li>
         ))}
       </ul>
-      {work.length === 0 && <p className="muted">No active assignments.</p>}
+      {work.length === 0 && !items.length && <p className="muted">No active assignments.</p>}
     </Shell>
   );
 }

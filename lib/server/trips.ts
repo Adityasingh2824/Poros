@@ -9,6 +9,12 @@ import { statusLabel, type Status } from "../visa/case.ts";
 export class Denied extends Error {}
 export const inviteDays = 7;
 
+// Serialize roster and private fact changes with a checkout snapshot. This
+// does not require giving travelers UPDATE permission on another adult's rows.
+export async function lockTripChanges(q: Q, trip: string) {
+  await q.query("select pg_advisory_xact_lock(hashtextextended($1::uuid::text, 0))", [trip]);
+}
+
 // Only route and planning preferences are accepted. Traveler identity,
 // checklist progress, consent and approvals are never read from a draft.
 export type ImportInput = { draft: unknown; confirmFrom?: boolean; confirmTo?: boolean };
@@ -29,11 +35,12 @@ export function parseImport(input: ImportInput) {
   const t = d.trip;
   const from = t.from ?? (input.confirmFrom ? (d.confirm.from ?? null) : null);
   const to = t.to ?? (input.confirmTo ? (d.confirm.to ?? null) : null);
-  if (!from || !to || from.id === to.id) return null;
+  const rawStops = (input.draft as { trip?: { stops?: unknown[] } })?.trip?.stops;
+  if (!from || !to || from.id === to.id || (rawStops && (!Array.isArray(rawStops) || rawStops.length !== t.stops.length))) return null;
   return {
     from,
     to,
-    stops: t.stops.slice(0, 6),
+    stops: t.stops,
     start: t.start || null,
     end: t.end && t.start && t.end >= t.start ? t.end : null,
     budget: Math.round(Math.min(t.budget, 1_000_000) * 100),
@@ -83,7 +90,7 @@ export async function createTrip(db: Db, actor: Actor, input: TripInput, importe
   });
 }
 
-export type Leg = { kind: string; name: string; country: string; detail: string | null };
+export type Leg = { id: string; placeKind: Location["kind"]; kind: string; name: string; country: string; detail: string | null };
 export type CaseSummary = { id: string; status: string; next: string; destination: string; created: string };
 export type TripView = {
   id: string;
@@ -107,6 +114,8 @@ export type Details = {
   residence: string;
   purpose: string;
   hostAddress: string;
+  existingPermission: string;
+  transit: string[];
 };
 
 async function membership(q: Q, actor: Actor, trip: string) {
@@ -172,11 +181,11 @@ export async function getTrip(db: Db, actor: Actor, trip: string): Promise<TripV
     ).rows[0];
     if (!t) return null;
     const legs = (
-      await q.query<{ kind: string; place_name: string; country_code: string; detail: string | null }>(
-        "select kind, place_name, country_code, detail from trip_legs where trip_id = $1 order by position",
+      await q.query<{ place_id: string; place_kind: Location["kind"]; kind: string; place_name: string; country_code: string; detail: string | null }>(
+        "select place_id, place_kind, kind, place_name, country_code, detail from trip_legs where trip_id = $1 order by position",
         [trip],
       )
-    ).rows.map((l) => ({ kind: l.kind, name: l.place_name, country: l.country_code, detail: l.detail }));
+    ).rows.map((l) => ({ id: l.place_id, placeKind: l.place_kind, kind: l.kind, name: l.place_name, country: l.country_code, detail: l.detail }));
     // Display names and roles only. No email, details or applications of others.
     const members = (
       await q.query<{ account_id: string; display_name: string; organizer: boolean; traveler: boolean }>(
@@ -191,8 +200,8 @@ export async function getTrip(db: Db, actor: Actor, trip: string): Promise<TripV
       traveler: m.traveler,
     }));
     const d = (
-      await q.query<Record<string, string | null>>(
-        "select passport_issuer, document_type, nationality, residence, purpose, host_address from traveler_details where trip_id = $1 and account_id = $2",
+      await q.query<Record<string, string | null> & { transit: string[] }>(
+        "select passport_issuer, document_type, nationality, residence, purpose, host_address, existing_permission, transit from traveler_details where trip_id = $1 and account_id = $2",
         [trip, actor.accountId],
       )
     ).rows[0];
@@ -235,6 +244,8 @@ export async function getTrip(db: Db, actor: Actor, trip: string): Promise<TripV
             residence: d.residence ?? "",
             purpose: d.purpose ?? "",
             hostAddress: d.host_address ?? "",
+            existingPermission: d.existing_permission ?? "",
+            transit: d.transit,
           }
         : null,
       cases,
@@ -247,23 +258,26 @@ export async function saveDetails(db: Db, actor: Actor, trip: string, d: Details
   const code = (v: string) => (v && countryByCode(v) ? v : null);
   const docTypes = ["Ordinary passport", "Diplomatic passport", "Official or service passport", "Other travel document"];
   return asActor(db, actor, async (q) => {
+    await lockTripChanges(q, trip);
     const me = await membership(q, actor, trip);
     if (!me?.traveler) throw new Denied("Only a traveler on this trip can save their details");
     const purpose = purposes.includes(d.purpose) ? d.purpose : null;
     await q.query(
-      `insert into traveler_details (trip_id, account_id, passport_issuer, document_type, nationality, residence, purpose, host_address, updated_at)
-       values ($1,$2,$3,$4,$5,$6,$7,$8, now())
+      `insert into traveler_details (trip_id, account_id, passport_issuer, document_type, nationality, residence, purpose, host_address, existing_permission, transit, updated_at)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, now())
        on conflict (trip_id, account_id) do update set passport_issuer = $3, document_type = $4, nationality = $5,
-         residence = $6, purpose = $7, host_address = $8, updated_at = now()`,
+         residence = $6, purpose = $7, host_address = $8, existing_permission = $9, transit = $10, updated_at = now()`,
       [
         trip,
         actor.accountId,
         code(d.passportIssuer),
         docTypes.includes(d.documentType) ? d.documentType : null,
-        d.documentType && d.documentType !== "Ordinary passport" ? code(d.nationality) : null,
+        d.nationality === "unknown" ? "unknown" : code(d.nationality),
         code(d.residence),
         purpose,
         purpose === "Visiting family or friends" ? d.hostAddress.trim().slice(0, 180) || null : null,
+        ["yes", "no", "unsure"].includes(d.existingPermission) ? d.existingPermission : null,
+        (d.transit ?? []).map((v) => ["airside", "enter", "unsure"].includes(v) ? v : ""),
       ],
     );
     await q.query(
@@ -314,6 +328,7 @@ export async function acceptInvite(db: Db, actor: Actor, inviteToken: string) {
     if (inv.expired) return { ok: false as const, reason: "This invitation has expired. Ask the organizer for a new one." };
     if (normalEmail(inv.email) !== normalEmail(actor.email))
       return { ok: false as const, reason: "This invitation was sent to a different email address." };
+    await lockTripChanges(q, inv.trip_id);
     await q.query("update invitations set accepted_at = now(), accepted_by = $2 where id = $1", [inv.id, actor.accountId]);
     await q.query(
       `insert into memberships (trip_id, account_id, organizer, traveler) values ($1, $2, $3, true)
@@ -330,6 +345,7 @@ export async function acceptInvite(db: Db, actor: Actor, inviteToken: string) {
 // Removing someone ends their access to the trip. Their own applications stay theirs.
 export async function removeMember(db: Db, actor: Actor, trip: string, account: string) {
   return asActor(db, actor, async (q) => {
+    await lockTripChanges(q, trip);
     const me = await membership(q, actor, trip);
     if (!me?.organizer || account === actor.accountId) throw new Denied("Only the organizer can remove another member");
     await q.query("update memberships set removed_at = now() where trip_id = $1 and account_id = $2", [trip, account]);

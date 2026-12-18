@@ -26,7 +26,7 @@ if (!ready(cfg)) {
   process.exit(1);
 }
 const db = pgDb(cfg.databaseUrl, 2);
-const ctx = { db, store: localStore(resolve(root, cfg.storageDir)), appUrl: cfg.appUrl, testMode: cfg.testMode };
+const ctx = { db, cfg, store: localStore(resolve(root, cfg.storageDir)), appUrl: cfg.appUrl, testMode: cfg.testMode };
 const worker = "worker-" + randomBytes(4).toString("hex");
 const once = process.argv.includes("--once");
 let stopping = false;

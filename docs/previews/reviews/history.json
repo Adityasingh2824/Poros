@@ -1,0 +1,396 @@
+{
+  "simulation": true,
+  "history": [
+    {
+      "at": "2026-12-18T14:41:42.866Z",
+      "action": "Opened private application",
+      "actor_role": "traveler",
+      "recipient": null,
+      "revision": 1,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:41:43.734Z",
+      "action": "Quarantined private evidence",
+      "actor_role": "traveler",
+      "recipient": null,
+      "revision": 2,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": 1,
+      "kind": "identity"
+    },
+    {
+      "at": "2026-12-18T14:41:44.572Z",
+      "action": "Scan passed · checked draft",
+      "actor_role": "poros",
+      "recipient": null,
+      "revision": 3,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": 1,
+      "kind": "identity"
+    },
+    {
+      "at": "2026-12-18T14:41:45.424Z",
+      "action": "Quarantined private evidence",
+      "actor_role": "traveler",
+      "recipient": null,
+      "revision": 4,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": 1,
+      "kind": "invitation"
+    },
+    {
+      "at": "2026-12-18T14:41:45.653Z",
+      "action": "Scan passed · checked draft",
+      "actor_role": "poros",
+      "recipient": null,
+      "revision": 5,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": 1,
+      "kind": "invitation"
+    },
+    {
+      "at": "2026-12-18T14:41:51.051Z",
+      "action": "Assigned specialist",
+      "actor_role": "coordinator",
+      "recipient": "Ada Fieldstone",
+      "revision": 6,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:41:53.612Z",
+      "action": "Kept this version private",
+      "actor_role": "traveler",
+      "recipient": null,
+      "revision": 7,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:41:54.010Z",
+      "action": "Approved exact document versions",
+      "actor_role": "traveler",
+      "recipient": "Ada Fieldstone",
+      "revision": 8,
+      "edition": "2026-A",
+      "usdCents": 0,
+      "version": null,
+      "kind": null,
+      "docs": [
+        {
+          "version": 1,
+          "kind": "identity"
+        },
+        {
+          "version": 1,
+          "kind": "invitation"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-18T14:41:54.305Z",
+      "action": "Opened approved evidence",
+      "actor_role": "specialist",
+      "recipient": null,
+      "revision": 8,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:41:54.624Z",
+      "action": "Downloaded evidence",
+      "actor_role": "specialist",
+      "recipient": null,
+      "revision": 8,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:41:57.954Z",
+      "action": "Requested correction · included",
+      "actor_role": "specialist",
+      "recipient": null,
+      "revision": 9,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": null,
+      "kind": "invitation"
+    },
+    {
+      "at": "2026-12-18T14:41:59.148Z",
+      "action": "Quarantined private evidence",
+      "actor_role": "traveler",
+      "recipient": null,
+      "revision": 10,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": 2,
+      "kind": "invitation"
+    },
+    {
+      "at": "2026-12-18T14:41:59.879Z",
+      "action": "Scan passed · checked draft",
+      "actor_role": "poros",
+      "recipient": null,
+      "revision": 11,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": 2,
+      "kind": "invitation"
+    },
+    {
+      "at": "2026-12-18T14:42:01.647Z",
+      "action": "Approved exact document versions",
+      "actor_role": "traveler",
+      "recipient": "Ada Fieldstone",
+      "revision": 12,
+      "edition": "2026-A",
+      "usdCents": 0,
+      "version": null,
+      "kind": null,
+      "docs": [
+        {
+          "version": 1,
+          "kind": "identity"
+        },
+        {
+          "version": 2,
+          "kind": "invitation"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-18T14:42:01.995Z",
+      "action": "Opened approved evidence",
+      "actor_role": "specialist",
+      "recipient": null,
+      "revision": 12,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:42:02.488Z",
+      "action": "Requested correction · included",
+      "actor_role": "specialist",
+      "recipient": null,
+      "revision": 13,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": null,
+      "kind": "invitation"
+    },
+    {
+      "at": "2026-12-18T14:42:05.248Z",
+      "action": "Quarantined private evidence",
+      "actor_role": "traveler",
+      "recipient": null,
+      "revision": 14,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": 3,
+      "kind": "invitation"
+    },
+    {
+      "at": "2026-12-18T14:42:06.013Z",
+      "action": "Scan passed · checked draft",
+      "actor_role": "poros",
+      "recipient": null,
+      "revision": 15,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": 3,
+      "kind": "invitation"
+    },
+    {
+      "at": "2026-12-18T14:42:07.144Z",
+      "action": "Opened approved evidence",
+      "actor_role": "specialist",
+      "recipient": null,
+      "revision": 15,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:42:11.902Z",
+      "action": "Approved exact document versions",
+      "actor_role": "traveler",
+      "recipient": "Ada Fieldstone",
+      "revision": 16,
+      "edition": "2026-A",
+      "usdCents": 0,
+      "version": null,
+      "kind": null,
+      "docs": [
+        {
+          "version": 1,
+          "kind": "identity"
+        },
+        {
+          "version": 3,
+          "kind": "invitation"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-18T14:42:12.231Z",
+      "action": "Opened approved evidence",
+      "actor_role": "specialist",
+      "recipient": null,
+      "revision": 16,
+      "edition": "2026-A",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:42:15.932Z",
+      "action": "Changed form edition · new review required",
+      "actor_role": "traveler",
+      "recipient": null,
+      "revision": 17,
+      "edition": "2026-B",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:42:17.043Z",
+      "action": "Assigned specialist",
+      "actor_role": "coordinator",
+      "recipient": "Ada Fieldstone",
+      "revision": 18,
+      "edition": "2026-B",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:42:17.852Z",
+      "action": "Approved exact document versions",
+      "actor_role": "traveler",
+      "recipient": "Ada Fieldstone",
+      "revision": 19,
+      "edition": "2026-B",
+      "usdCents": 0,
+      "version": null,
+      "kind": null,
+      "docs": [
+        {
+          "version": 1,
+          "kind": "identity"
+        },
+        {
+          "version": 3,
+          "kind": "invitation"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-18T14:42:18.189Z",
+      "action": "Opened approved evidence",
+      "actor_role": "specialist",
+      "recipient": null,
+      "revision": 19,
+      "edition": "2026-B",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:42:18.985Z",
+      "action": "Reassigned review · previous access ended",
+      "actor_role": "coordinator",
+      "recipient": "Ben Okoro",
+      "revision": 20,
+      "edition": "2026-B",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:42:22.066Z",
+      "action": "Approved exact document versions",
+      "actor_role": "traveler",
+      "recipient": "Ben Okoro",
+      "revision": 21,
+      "edition": "2026-B",
+      "usdCents": 0,
+      "version": null,
+      "kind": null,
+      "docs": [
+        {
+          "version": 1,
+          "kind": "identity"
+        },
+        {
+          "version": 3,
+          "kind": "invitation"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-18T14:42:22.378Z",
+      "action": "Opened approved evidence",
+      "actor_role": "specialist",
+      "recipient": null,
+      "revision": 21,
+      "edition": "2026-B",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:42:22.833Z",
+      "action": "Resolved review · returned to traveler",
+      "actor_role": "specialist",
+      "recipient": null,
+      "revision": 22,
+      "edition": "2026-B",
+      "usdCents": 0,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:42:23.601Z",
+      "action": "Traveler confirmed this draft · no filing",
+      "actor_role": "traveler",
+      "recipient": null,
+      "revision": 23,
+      "edition": "2026-B",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    },
+    {
+      "at": "2026-12-18T14:42:23.899Z",
+      "action": "Downloaded private practice package",
+      "actor_role": "traveler",
+      "recipient": null,
+      "revision": 23,
+      "edition": "2026-B",
+      "usdCents": null,
+      "version": null,
+      "kind": null
+    }
+  ]
+}
