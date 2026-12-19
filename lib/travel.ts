@@ -1,4 +1,5 @@
-import { countryByCode, locationLabel, type Location } from "./geo.ts";
+import { countryByCode, type Location } from "./geo.ts";
+import type { Itinerary } from "./itinerary.ts";
 
 export const themes = ["Culture", "Food", "Nature", "Beaches"] as const;
 export type Theme = (typeof themes)[number];
@@ -280,13 +281,14 @@ export type Trip = {
   pace: "Easy" | "Balanced" | "Full";
   direct: boolean;
   hotel: boolean;
-  indoor: boolean[];
+  // Null until the traveler changes something in the starter plan.
+  itinerary: Itinerary | null;
   day: number;
   notes: string[];
   spent: number[];
 };
 export const emptyPlan = {
-  indoor: [] as boolean[],
+  itinerary: null as Itinerary | null,
   day: 0,
   notes: [] as string[],
   spent: [] as number[],
@@ -380,10 +382,8 @@ export function estimate(d: Destination, trip: Trip) {
   const extras =
     Math.round(d.daily * 0.42) +
     (pace === "Easy" ? -5 : pace === "Full" ? 18 : 5);
-  const visits =
-    trip.indoor.slice(0, Math.min(n, 3)).filter(Boolean).length * 12;
   const travel =
-    people * ((flight ?? 0) + n * extras + visits) + room * (n - 1) * rooms;
+    people * ((flight ?? 0) + n * extras) + room * (n - 1) * rooms;
   const fee = pricing(people).total;
   return {
     flight,
@@ -408,7 +408,6 @@ export function ranked(trip: Trip) {
       const { total, partial } = estimate(d, {
         ...trip,
         travelers: [],
-        indoor: [],
         hotel: false,
         direct: false,
       });
@@ -428,67 +427,4 @@ export function ranked(trip: Trip) {
       if (overA !== overB) return overA ? 1 : -1;
       return overA ? a.total - b.total : b.score - a.score;
     });
-}
-export function schedule(d: Destination, t: Trip, day = t.day) {
-  const wet = !!t.indoor[day],
-    fast = t.pace === "Full",
-    slow = t.pace === "Easy";
-  return [
-    {
-      name: wet ? d.indoor : d.sights[day],
-      time: slow ? "10:30" : fast ? "08:30" : "09:30",
-      route: wet ? "Metro, 18 min" : "Walk, 15 min",
-      cost: wet ? 20 : 8,
-    },
-    {
-      name: d.meal,
-      time: slow ? "13:30" : wet ? "12:45" : "12:00",
-      route: "Walk, 10 min",
-      cost: 12,
-    },
-    {
-      name: slow
-        ? "A café break"
-        : fast
-          ? "Market walk and tasting"
-          : "A neighborhood walk",
-      time: slow ? "16:00" : wet ? "15:30" : "14:30",
-      route: "Local bus, 12 min",
-      cost: fast ? 17 : 5,
-    },
-  ];
-}
-
-export function itineraryText(t: Trip) {
-  const d = sampleFor(t.to);
-  const cost = d && estimate(d, t);
-  return [
-    "Poros  /  " + locations(t).map(locationLabel).join(" → "),
-    travelDates(t),
-    t.people + (t.people === 1 ? " traveler" : " travelers"),
-    "Group budget " + money(t.budget) + " USD",
-    "Poros pass " + money(pricing(t.people).total, true) + " USD",
-    ...(!cost || cost.partial ? ["Flight estimate unavailable"] : []),
-    ...(d && cost
-      ? [
-          "Sample " +
-            d.city +
-            " " +
-            (cost.partial ? "subtotal" : "estimate") +
-            " including Poros " +
-            money(cost.total, true) +
-            " USD",
-          "Sample itinerary, no reservations",
-          ...Array.from({ length: Math.min(days(t), 3) }, (_, i) =>
-            [
-              "",
-              "Day " + (i + 1),
-              ...schedule(d, t, i).map(
-                (r) => r.time + "   " + r.name + " (" + r.route + ")",
-              ),
-            ].join("\n"),
-          ),
-        ]
-      : ["Trip outline only. No local itinerary or reservations."]),
-  ].join("\n");
 }

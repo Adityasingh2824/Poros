@@ -7,9 +7,10 @@ import {
   pricing,
   estimate,
   ranked,
-  schedule,
-  itineraryText,
 } from "../lib/travel.ts";
+import { itineraryText, starter } from "../lib/itinerary.ts";
+import { catalog } from "../lib/places.ts";
+import { countryByCode } from "../lib/geo.ts";
 import { statSync } from "node:fs";
 
 test("one service fee and one group saving", () => {
@@ -43,9 +44,12 @@ test("every destination has a matching guide, scene and image", () => {
     ]) {
       assert.ok(statSync("public/" + path).size > 8000, path);
     }
-    const indoor = { ...defaults, indoor: [true] };
-    assert.notDeepEqual(schedule(d, defaults), schedule(d, indoor));
-    assert.equal(estimate(d, indoor).total - estimate(d, defaults).total, 12);
+    const to = countryByCode(d.code);
+    const names = catalog(to, false).map((p) => p.name);
+    for (const name of [...d.sights, d.indoor, d.meal]) assert.ok(names.includes(name), name);
+    const plan = starter({ ...defaults, to }, false);
+    assert.equal(new Set(plan.items.map((i) => i.day)).size, 5);
+    assert.ok(plan.items.every((i) => !i.place || names.includes(i.name)));
     assert.ok(d.authority.startsWith("https://"));
   }
 });

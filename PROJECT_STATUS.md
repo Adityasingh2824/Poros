@@ -1,6 +1,119 @@
 # Poros project log
 
-Updated 18 December 2026
+Updated 19 December 2026
+
+## Current status
+
+**Poros has completed the sandbox milestones through Phase 6.** The [public site](https://poros-seven.vercel.app/) offers worldwide trip planning and a free personalized preview. Private accounts, payments, document review and filing remain disabled on the public site. Phases 5 and 6 are local and awaiting review. **Phase 7 is next.**
+
+| Milestone | What works | Where to see it |
+| --- | --- | --- |
+| Global planner | Search for places worldwide, plan routes with stops, compare sample costs and export a group itinerary | [Live planner](https://poros-seven.vercel.app/) |
+| 1 · Visa draft | Populate a sample form, inspect sources and resolve a name mismatch | [Fictional demo](https://poros-seven.vercel.app/visa-draft) |
+| 2 · Private trips and cases | Sign in, resume a trip, invite travelers and control access to personal evidence | [Local account setup](docs/accounts.md) |
+| 3 · Preview and trip pass | Preview a trip for free. Exercise eligibility checks, group discounts, payments and refunds with test data | [Public preview](https://poros-seven.vercel.app/) and [sandbox payments](docs/phase-3.md) |
+| 4 · Documents and specialist review | Prepare versioned forms, approve each handoff, make corrections and track the included review | [Local walkthrough](docs/phase-4.md) and [review history](docs/previews/reviews/history.json) |
+| 5 · Filing and tracking | Approve an exact version, complete personal steps, reconcile timeouts, book appointments, answer requests and record decisions with a test provider | [Local walkthrough](docs/phase-5.md) and [simulated timeline](docs/previews/filing/timeline.json) |
+| 6 · Day plans and companion | Plan up to 31 days with local times and fixed bookings, edit and undo stops, and ask for help that changes the right trip | [Local walkthrough](docs/phase-6.md) and [one edit, start to finish](docs/previews/days/one-edit.json) |
+
+### Latest release
+
+[Pull request #2](https://github.com/Adityasingh2824/Poros/pull/2) merged [the Phase 3 and 4 changes](https://github.com/Adityasingh2824/Poros/commit/2d8c10428477b380bf01ccad233a9b02bb444a7f) into [main at c88cd12](https://github.com/Adityasingh2824/Poros/commit/c88cd1299532a50b35a583fdc4387bb19ad6312f). Vercel marked the [production deployment](https://poros-74obeqnnh-aditya-singhs-projects-b64c1d72.vercel.app) ready. The deployed source matched the tested branch.
+
+- **Local verification** — 49 automated tests, typechecking, the production build and desktop and mobile browser checks passed. The phase entries below include screenshots and any limitations.
+- **Live verification** — The London to Paris preview showed $117.30 for two travelers. The account endpoint reported accounts and sandbox mode disabled. Anonymous requests to the test outbox and private download endpoints returned 404.
+
+### What to do next
+
+1. **Review Phases 5 and 6 locally.** Neither has been committed or deployed. Start with the [filing](docs/phase-5.md) and [day plan](docs/phase-6.md) walkthroughs. Before releasing Phase 6, decide on [narration rights](docs/phase-6.md#limits-and-open-decisions). Until they are cleared, the public play button is replaced by the written story.
+2. **Collect evidence for one live route.** Every live route is disabled. See [what each one is missing](docs/phase-5.md#missing-evidence-for-each-live-route).
+3. **Resolve production dependencies in parallel.** Set up managed PostgreSQL, private storage, a background worker and verified email delivery. Obtain privacy and retention approval, a vetted scanner, reviewed route permissions and partner credentials. Verify hosted payments and refunds with merchant test access. See [launch decisions and owners](docs/poros-engineering-roadmap.md#launch-decisions).
+4. **Continue the roadmap** with [bookings and group permissions](docs/poros-engineering-roadmap.md#phase-7), [proactive assistance](docs/poros-engineering-roadmap.md#phase-8) and [launch rehearsal](docs/poros-engineering-roadmap.md#phase-9).
+
+Use the [product brief](docs/poros-agent-plan.md) for intended behavior and the [engineering roadmap](docs/poros-engineering-roadmap.md) for acceptance criteria. The entries below record the state at each milestone. The latest release above supersedes earlier deployment notes.
+
+## Phase 6 — day plans and the travel companion
+
+**Local, with no live travel data.** The free planner and signed-in trips now share one planning engine. Routes are estimates. Auckland's venues, hours and exchange rate are fictional and appear only in test mode. [Reproduce the flow and see its limits](docs/phase-6.md)
+
+### Completed
+
+- Plans cover up to 31 days and follow the traveler's stops, local flight times, pace, interests, budget and needs. Cities without records get open time instead of another city's activities.
+- Travelers can add, swap, pin, move, remove and undo stops. Cost, route, plan and download update together, once, even when a reply is lost. Fixed bookings need approval to move.
+- The companion answers from the current trip and offers edits. It asks which currency "$20" means, uses the traveler's own stay, and works without device location.
+- A signed-in **Day plan** page opens on today's next stop during the trip, with recent changes and the full trip.
+- Stays, needs, notes and spending are private to each traveler and stay out of the shared plan and download.
+- Stories name a source. Uncleared recordings play only in test mode. A failed recording restores the ocean volume.
+
+### Evidence
+
+| Local production build | Desktop | Phone |
+| --- | --- | --- |
+| Today | [1440 px](docs/previews/days/today-1440.png) | [390 px](docs/previews/days/today-390.png) |
+| Vegetarian lunch under $20 | [1440 px](docs/previews/days/vegetarian-lunch-1440.png) | [390 px](docs/previews/days/vegetarian-lunch-390.png) |
+| Back to the host, location denied | [1440 px](docs/previews/days/back-to-host-1440.png) | [390 px](docs/previews/days/back-to-host-390.png) |
+| Lost reply | [1440 px](docs/previews/days/connection-lost-1440.png) | [390 px](docs/previews/days/connection-lost-390.png) |
+| Date line and private stay | [1440 px](docs/previews/days/flights-and-stay-1440.png) | [390 px](docs/previews/days/flights-and-stay-390.png) |
+| Full trip | [1440 px](docs/previews/days/full-trip-1440.png) | [390 px](docs/previews/days/full-trip-390.png) |
+| Nairobi, no local records | [1440 px](docs/previews/days/nairobi-plan-1440.png) | [390 px](docs/previews/days/nairobi-plan-390.png) |
+
+- `npm.cmd test` passed all 72 tests, including [11 for this phase](tests/itinerary.test.mjs). `npm.cmd run typecheck` and `npm.cmd run build` passed.
+- The new [browser rehearsal](tests/days-browser.mjs) passed, with accessibility and overflow checks at 1440 and 390 pixels. Some captures were inspected by eye.
+- The existing browser, global, passes, route and audio fallback checks passed on the final build. The visa, accounts, reviews, filing, sound and visual checks, the route check with motion and `eval:visa` passed just before two last small fixes, to time zones without a departure and the story wording. The optional model was off.
+- Inspecting the captures led to fixes for an unreadable page title, overlapping map markers, visible screen-reader text and a wrong map message on travel days. `test:global` also caught that **Open travel journal** no longer opened the journal, which is fixed.
+- Expectations in `test:browser`, `test:global` and `tests/route.mjs` were updated where the old three-day layout was replaced.
+
+### Changed files
+
+- Engine — `lib/{itinerary,companion,places,clock,local,travel,draft}.ts`, `public/place-zones.json`, `scripts/build_places.py`.
+- Saved trips — `db/migrations/0006_itinerary.sql`, `lib/server/{itinerary,trips,jobs}.ts`, `app/api/trips/[id]/plan/route.ts`.
+- Screens — `components/{PlanStore,DayBook,Companion,Adventure,Preview,TravelerPreview,TripContext}.tsx`, `components/planTab.ts`, `components/account/{TripDays,ImportDraft}.tsx`, `app/trips/[id]/{page,days/page,pass/page}.tsx`, `app/{page,layout}.tsx`, `app/days.css`.
+- Tests and handoff — `tests/{itinerary.test,days-browser,trip.test,global.test,accounts.test,browser,global-browser,route}.mjs`, `package.json`, `README.md`, `docs/{phase-6,place-data}.md`, `docs/previews/days/` and this log.
+
+### Remaining work and decisions
+
+No live source was available for places, routes, maps, weather or exchange rates, so none was tested. Story review, phrase review, narration rights and who may edit a shared plan are still open. See the [full list](docs/phase-6.md#limits-and-open-decisions).
+
+## Phase 5 — filing, appointments and status tracking
+
+**Simulation only.** A confirmed draft can go through a fictional filing partner, direct connection or personal step. No application, booking, payment or message leaves the local server. There is no live filing adapter. [Reproduce the flow and see its limits](docs/phase-5.md)
+
+### Completed
+
+- One provider interface covers submission, status, personal confirmations, appointments and evidence. Journeys without a verified route get a clear unavailable page.
+- The final screen shows the full application, documents, recipient, fees, personal steps and changes since review. The traveler approves that exact version. Any edit ends an unsent approval, and the server rechecks everything before sending.
+- Each request is saved with a unique reference before it is sent, and is never sent twice. Only a signed receipt for the same version can mark it filed. A reviewer's acknowledgment is recorded as not a receipt.
+- Appointments show the time zone and need approval for each booking or change. Taken, withdrawn, missing and unconfirmed times are handled.
+- The filed copy, receipt and decision are frozen in the database. Corrections and authority requests are separate follow-ups.
+- An unresolved attempt blocks Phase 3 alternatives and refunds until the provider confirms. Companions continue independently. Coordinators see filings that need follow-up, without answers or documents.
+
+### Evidence
+
+| Local production build | Desktop | Phone |
+| --- | --- | --- |
+| Final check | [1440 px](docs/previews/filing/final-check-1440.png) | [390 px](docs/previews/filing/final-check-390.png) |
+| Submission unconfirmed | [1440 px](docs/previews/filing/unconfirmed-1440.png) | [390 px](docs/previews/filing/unconfirmed-390.png) |
+| Reviewer acknowledgment | [1440 px](docs/previews/filing/with-specialist-1440.png) | [390 px](docs/previews/filing/with-specialist-390.png) |
+| Lost appointment | [1440 px](docs/previews/filing/slot-lost-1440.png) | [390 px](docs/previews/filing/slot-lost-390.png) |
+| Authority request | [1440 px](docs/previews/filing/more-information-1440.png) | [390 px](docs/previews/filing/more-information-390.png) |
+| Official refusal | [1440 px](docs/previews/filing/decision-1440.png) | [390 px](docs/previews/filing/decision-390.png) |
+| Route unavailable | [1440 px](docs/previews/filing/unavailable-1440.png) | [390 px](docs/previews/filing/unavailable-390.png) |
+
+- `npm.cmd test` passed all 61 tests, including [12 for this phase](tests/filing.test.mjs). `npm.cmd run typecheck` and `npm.cmd run build` passed.
+- The new [browser rehearsal](tests/filing-browser.mjs) passed, with accessibility and overflow checks on ten screens at 1440 and 390 pixels. A sample of the desktop and phone captures was inspected by eye.
+- Existing `test:browser`, `test:global`, `test:visa`, `test:accounts`, `test:passes`, `test:reviews` and `eval:visa` passed, as did the route (with and without motion), sound and audio fallback checks. The visual render ran for the home, plan and prepare views on desktop and phone. The optional model was off.
+- No test failed. Inspecting the captures led to fixes for hanging bullets, stretched buttons, an unstyled coordinator button and a wrong heading on the unavailable page. The build, typecheck and filing rehearsal were then repeated. The browser, global, visa, passes and reviews suites ran before those cosmetic fixes.
+
+### Changed files
+
+- Filing — `lib/filing.ts`, `lib/server/{filing,filing-desk,filing-provider}.ts`, `db/migrations/0005_filing.sql`.
+- Screens — `app/filing-actions.ts`, `app/filing.css`, `app/cases/[id]/filing/page.tsx`, `components/account/{Filing,Documents,ReviewDesk}.tsx`, `app/staff/page.tsx`, `app/trips/[id]/pass/page.tsx`.
+- Existing services — `lib/server/{config,document-jobs,jobs,passes,review-context,reviews,specialists}.ts`, `.env.example`, `package.json`.
+- Tests and handoff — `tests/{filing.test,filing-browser,accounts.test}.mjs`, `docs/phase-5.md`, `docs/previews/filing/` and this log.
+
+### Remaining work and decisions
+
+No partner, authority or credential was available, so no real handoff was tested. Open decisions include how long to keep the frozen copy, whether account deletion waits for an open filing, how to settle timeouts with a provider that cannot close a reference, and how a coordinator resolves a conflicting receipt. The [full list](docs/phase-5.md#limits-and-open-decisions) is in the walkthrough.
 
 ## Phase 4 — documents and specialist review
 
@@ -249,7 +362,9 @@ The live deployment passed the desktop and mobile browser checks, including the 
 | Local preview | Verified the 18-second MP4 includes a stereo recording of the Poros audio output. |
 | Local sound and spoken tours                                                                 | Decoded all ten narrations. Verified 86 seconds of continuous output, overlapping surf buffers, seven layers, evening mix, guide ducking, mute and visibility handling |
 
-## Remaining before a customer launch
+## Original launch checklist from the December 15 demo
+
+The [current priorities](#what-to-do-next) reflect the work completed since this checklist was written.
 
 - Replace the local profile with authentication, protected trip storage, permission-based group sharing and deletion controls. The demo saves data in this browser only.
 - Replace price examples and the three-day itinerary preview with live availability, actual routes, reviewed place content, supplier terms and an operational booking workflow.

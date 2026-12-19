@@ -1,7 +1,8 @@
-import { asActor, asSystem, type Actor, type Db, type Q } from "./db.ts";
+import { asActor, asSystem, elevate, restrict, type Actor, type Db, type Q } from "./db.ts";
 import { sha256, token } from "./crypto.ts";
 import { normalEmail } from "./auth.ts";
 import { readDraft } from "../draft.ts";
+import type { Itinerary } from "../itinerary.ts";
 import { countryByCode, type Location } from "../geo.ts";
 import { purposes } from "../visa/form.ts";
 import { statusLabel, type Status } from "../visa/case.ts";
@@ -15,14 +16,14 @@ export async function lockTripChanges(q: Q, trip: string) {
   await q.query("select pg_advisory_xact_lock(hashtextextended($1::uuid::text, 0))", [trip]);
 }
 
-// Only route and planning preferences are accepted. Traveler identity,
+// Only the route, planning preferences and an edited day plan are accepted. Traveler identity,
 // checklist progress, consent and approvals are never read from a draft.
 export type ImportInput = { draft: unknown; confirmFrom?: boolean; confirmTo?: boolean };
 export function parseImport(input: ImportInput) {
   let raw: string;
   try {
     raw = JSON.stringify(input.draft);
-    if (raw.length > 20000) return null;
+    if (raw.length > 400000) return null;
   } catch {
     return null;
   }
@@ -46,9 +47,11 @@ export function parseImport(input: ImportInput) {
     budget: Math.round(Math.min(t.budget, 1_000_000) * 100),
     pace: t.pace,
     themes: [...t.themes],
+    // Present only when the traveler edited the starter plan for this route.
+    ...(t.itinerary?.rev ? { itinerary: t.itinerary } : {}),
   };
 }
-export type TripInput = NonNullable<ReturnType<typeof parseImport>>;
+export type TripInput = NonNullable<ReturnType<typeof parseImport>> & { itinerary?: Itinerary };
 
 const leg = (trip: string, i: number, kind: string, p: Location) => [
   trip,
@@ -82,6 +85,15 @@ export async function createTrip(db: Db, actor: Actor, input: TripInput, importe
         "insert into trip_legs (trip_id, position, kind, place_id, place_name, country_code, place_kind, detail) values ($1,$2,$3,$4,$5,$6,$7,$8)",
         leg(trip, i, i === 0 ? "origin" : i === places.length - 1 ? "destination" : "stop", places[i]),
       );
+    if (input.itinerary) {
+      await elevate(q);
+      await q.query("insert into itineraries (trip_id, rev, plan) values ($1, $2, $3)", [
+        trip,
+        input.itinerary.rev,
+        JSON.stringify(input.itinerary),
+      ]);
+      await restrict(q);
+    }
     await q.query(
       "insert into events (actor_id, actor_role, trip_id, action, refs) values ($1, 'traveler', $2, $3, '{}')",
       [actor.accountId, trip, imported ? "Imported a trip from this browser" : "Created a trip"],

@@ -27,6 +27,7 @@ import {
   confirmLegacy,
   type Draft,
 } from "@/lib/draft";
+import { noNeeds, type Personal } from "@/lib/itinerary";
 import { shortPlace } from "@/lib/geo";
 
 type DialogName =
@@ -61,6 +62,9 @@ type TravelState = {
   go: (id: string) => void;
   reset: () => void;
   saving: boolean;
+  // Where the traveler stays and what they need. Kept in this tab, never stored.
+  personal: Personal;
+  setPersonal: (p: Personal) => void;
 };
 // Who is signed in, read from the server. Null until known.
 export type AccountState = { available: boolean; sandbox: boolean; name: string; staff: boolean; signedIn: boolean } | null;
@@ -74,6 +78,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
   const { trip, confirm } = draft;
   const [account, setAccount] = useState<AccountState>(null);
   const [preview, setPreview] = useState("");
+  const [personal, setPersonal] = useState(noNeeds);
   const [active, setPerson] = useState(0);
   const person = Math.min(active, trip.people - 1);
   const [field, setField] = useState<Field>("to");
@@ -127,7 +132,10 @@ export function TripProvider({ children }: { children: ReactNode }) {
   }, [draft, ready, saving]);
 
   function update(data: Partial<Trip>) {
-    if ("to" in data) setPreview("");
+    if ("to" in data) {
+      setPreview("");
+      setPersonal((p) => ({ ...p, stay: null }));
+    }
     if (data.people) setPerson((i) => Math.min(i, data.people! - 1));
     setDraft((prev) => changeDraft(prev, data));
   }
@@ -160,6 +168,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
   const reset = () => {
     setPerson(0);
     setPreview("");
+    setPersonal(noNeeds);
     setDraft(initial);
     go("home");
   };
@@ -189,6 +198,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
         account,
         reset,
         saving,
+        personal,
+        setPersonal,
       }}
     >
       {children}

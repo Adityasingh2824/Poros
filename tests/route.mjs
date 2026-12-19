@@ -23,7 +23,7 @@ try {
         .first()
         .click();
       await page.getByRole("button", { name: "Close dialog" }).click();
-      await page.getByRole("heading", { name: "Travel journal" }).waitFor();
+      await page.getByRole("heading", { name: "Day 1 in order" }).waitFor();
     }
     for (const [width, height] of [
       [1440, 900],

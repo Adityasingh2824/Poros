@@ -3,6 +3,7 @@ import argparse
 import csv
 import io
 import json
+import math
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -19,6 +20,31 @@ sources = {
 
 def write(name, data):
     (root / name).write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf8")
+
+
+def zones(cities, airports):
+    """Time zone per country, with exceptions listed by place ID."""
+    by_country = {}
+    for r in cities:
+        by_country.setdefault(r[8], []).append((float(r[4]), float(r[5]), r[17], "g" + r[0]))
+    countries = {}
+    places = {}
+    for code, rows in by_country.items():
+        names = {r[2] for r in rows}
+        if len(names) == 1:
+            countries[code] = names.pop()
+            continue
+        for *_, zone, uid in rows:
+            places.setdefault(zone, []).append(uid)
+        for a in airports:
+            if a["iso_country"] != code:
+                continue
+            lat, lng = float(a["latitude_deg"]), float(a["longitude_deg"])
+            # The nearest listed city in the same country. Close enough to prefill a choice the traveler can change.
+            near = min(rows, key=lambda r: (r[0] - lat) ** 2 + ((r[1] - lng) * math.cos(math.radians(lat))) ** 2)
+            places.setdefault(near[2], []).append("a" + a["id"])
+    write("public/place-zones.json", {"countries": dict(sorted(countries.items())),
+                                      "places": {z: " ".join(ids) for z, ids in sorted(places.items())}})
 
 
 def build():
@@ -62,6 +88,7 @@ def build():
         raise ValueError("Catalog incomplete. Check the source files.")
     write("lib/countries.json", dict(sorted(countries.items())))
     write("public/places-index.json", places)
+    zones(cities, airports)
     print(len(countries), "regions,", len(cities), "cities,", len(airports), "airports")
 
 

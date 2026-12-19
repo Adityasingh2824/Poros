@@ -4,6 +4,7 @@ import { documentAction, openAction } from "@/app/review-actions";
 import type { applicationView, Command } from "@/lib/server/reviews";
 import { addressChoices, examples, editions, type Example } from "@/lib/visa/maps";
 import { outcomes } from "@/lib/coverage";
+import { filingStates } from "@/lib/filing";
 import { timeLabel } from "./ReviewDesk";
 
 type View = Awaited<ReturnType<typeof applicationView>>;
@@ -39,6 +40,22 @@ function Action({
         {children}
       </button>
     </form>
+  );
+}
+function FilingLink({ v }: { v: View }) {
+  if (!v.filing) return null;
+  const editable = v.filing.state === "awaiting_personal" || v.filing.state === "queued";
+  return (
+    <section className="acct-card">
+      <h2>{filingStates[v.filing.state]}</h2>
+      <p>
+        {v.filing.recipient}
+        {editable && " · Editing this draft ends an approval that hasn’t been sent"}
+      </p>
+      <Link className="btn dark" href={"/cases/" + v.id + "/filing"}>
+        Open filing and status
+      </Link>
+    </section>
   );
 }
 function Handoff({ v }: { v: Open }) {
@@ -147,6 +164,11 @@ function Handoff({ v }: { v: Open }) {
         (v.state.reviewed ? (
           <>
             <p>You confirmed the form. Nothing has been submitted.</p>
+            {!v.filing && (
+              <Link className="btn dark" href={"/cases/" + v.id + "/filing"}>
+                Review filing options
+              </Link>
+            )}
             {v.packageAllowed ? (
               <a className="acct-link" href={"/api/cases/" + v.id + "/package?revision=" + v.version}>
                 Download private practice package
@@ -336,6 +358,20 @@ export function Documents({ view: v }: { view: View }) {
       <ArrowLeft size={17} aria-hidden /> Trip pass
     </Link>
   );
+  if (v.held && v.filing)
+    return (
+      <div className="rv">
+        {back}
+        <h1>Your application</h1>
+        <p>This draft is locked while its filing is open. Corrections go through a separate follow-up.</p>
+        {v.state.stay?.filed && (
+          <p className="rv-warning">
+            Your stay changed after submission. The submitted copy is unchanged. Check whether you need to report the change.
+          </p>
+        )}
+        <FilingLink v={v} />
+      </div>
+    );
   if (v.held)
     return (
       <>
@@ -366,6 +402,7 @@ export function Documents({ view: v }: { view: View }) {
       </header>
       <div className="rv-layout">
         <div className="rv-stack">
+          <FilingLink v={v} />
           <Handoff v={v} />
           <Evidence v={v} />
           {!v.state.issue && (

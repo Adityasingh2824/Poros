@@ -225,6 +225,7 @@ try {
     await notes.fill("Walk with a friend");
     await snap("journal");
     await page.reload({ waitUntil: "networkidle", timeout: 60000 });
+    await press("Journal", page);
     assert.equal(await notes.inputValue(), "Walk with a friend");
     await open();
     await press("Continue");

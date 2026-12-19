@@ -133,8 +133,12 @@ try {
   );
   await click("Day 2");
   await page.locator(".map button").nth(1).click();
-  await click("Swap morning activity");
-  assert.match(await page.locator(".stops").textContent(), /National Gallery/);
+  const planned = await page.locator(".stops").textContent();
+  const href = () => page.locator("#itinerary .download").getAttribute("href");
+  const exported = await href();
+  await click("Swap first activity");
+  assert.notEqual(await page.locator(".stops").textContent(), planned);
+  assert.notEqual(await href(), exported);
   await click("Flights & stay");
   await page.getByRole("button", { name: /Nonstop/ }).click();
   await page.getByRole("button", { name: /Central hotel/ }).click();
@@ -149,11 +153,12 @@ try {
     .locator(".questions button")
     .filter({ hasText: "raining" })
     .click();
+  const dry = await page.locator(".stops").textContent();
   await click("Update my day");
   await click("View updated day");
-  assert.match(await page.locator(".stops").textContent(), /National Gallery/);
+  assert.notEqual(await page.locator(".stops").textContent(), dry);
   for (const text of ["hotel", "vegetarian", "under", "thank", "story"]) {
-    await page.locator(".questions button").filter({ hasText: text }).click();
+    await page.locator(".questions button").filter({ hasText: text }).first().click();
     assert.ok((await page.locator(".answer").textContent()).length > 20);
   }
   const prices = page.locator("#pricing");

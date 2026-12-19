@@ -1,0 +1,447 @@
+/* Day plan and companion, shared by the planner and the signed-in trip. */
+.days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+}
+.days button[aria-current="date"] {
+  box-shadow: inset 0 -3px 0 #ed6845;
+}
+.daybook > [id] {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+.day-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 14px;
+  align-items: baseline;
+  margin: 4px 0;
+}
+.plan-status p {
+  font-size: 14px;
+  margin: 8px 0 2px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #e3f5e8;
+  color: #11451f;
+}
+.plan-status.bad p,
+.warning {
+  background: #fdeee7;
+  color: #8a2a0c;
+}
+.warning {
+  font-size: 14px;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+.next-stop {
+  background: linear-gradient(120deg, #d9f3f6, #fff3d4);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 6px 0;
+}
+.next-stop h3 {
+  font-size: 23px;
+  margin: 3px 0 5px;
+}
+.next-stop p {
+  font-size: 14px;
+}
+.plan-note {
+  font-size: 14px;
+  background: #fff6dc;
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+.stops .stop-panel {
+  padding: 4px 0 14px 4px;
+  border-bottom: 1px solid #dce5e5;
+  display: grid;
+  gap: 8px;
+}
+.stops > div > button:not(:only-child) {
+  border-bottom: 0;
+}
+.stops > div > button {
+  min-height: 60px;
+}
+.stops .stop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+.stops .stop-actions .link,
+.plan-changes .link,
+.plan-note .link,
+.start-point .link,
+.thread .detail .link {
+  display: inline-flex;
+  width: auto;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+  gap: 6px;
+}
+.swap-options button small {
+  font-weight: 480;
+}
+.plan-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+  padding: 14px 0;
+  align-items: end;
+}
+.plan-form + .plan-form {
+  border-top: 1px solid #dce5e5;
+}
+.plan-form .full,
+.plan-form > .btn,
+.plan-form > .check {
+  grid-column: 1 / -1;
+}
+.plan-form > .btn {
+  justify-self: start;
+}
+.plan-form h4 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 19px;
+}
+.plan-form .fine {
+  margin: 0;
+}
+.plan-form label,
+.start-point label,
+.spend label {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+.plan-form label.check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 500;
+  min-height: 28px;
+}
+.plan-form input:not([type="checkbox"]),
+.plan-form select,
+.start-point select,
+.spend input,
+.spend select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1.5px solid #8aa4b6;
+  border-radius: 9px;
+  background: white;
+  font-size: 16px;
+  font-weight: 480;
+}
+.plan-form input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin: 0;
+}
+.plan-add {
+  border-top: 1px solid #dce5e5;
+  padding-top: 12px;
+}
+.plan-add summary svg {
+  vertical-align: -3px;
+}
+.plan-changes {
+  margin-top: 10px;
+}
+.plan-changes ul,
+.full-trip ul {
+  list-style: none;
+}
+.plan-changes li {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e4ecec;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.plan-changes li span:first-child {
+  padding: 7px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plan-changes li button {
+  flex: none;
+}
+.full-trip section {
+  border-bottom: 1px solid #dce5e5;
+  padding: 10px 0;
+}
+.full-trip section > button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  text-align: left;
+  font-size: 15px;
+}
+.full-trip section > button strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.full-trip li {
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+  padding: 3px 0;
+  line-height: 1.4;
+}
+.full-trip li time {
+  font-weight: 600;
+  color: #36617d;
+}
+.full-trip em {
+  color: #8a2a0c;
+  font-style: normal;
+}
+.plan-money {
+  margin: 14px 0 8px;
+  font-size: 15px;
+}
+.plan-money div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+}
+.plan-money dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+.spend {
+  display: flex;
+  gap: 12px;
+}
+.spend label:first-child {
+  flex: 1;
+  display: block;
+}
+.spend label:first-child input {
+  margin-top: 5px;
+}
+.map-page > .fine {
+  text-align: center;
+}
+.map-stay {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #ffd05a;
+  color: var(--ink);
+  border: 3px solid white;
+}
+.map-text {
+  padding: 22px 24px;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.map-text ol {
+  list-style: none;
+  display: grid;
+  gap: 9px;
+  margin-top: 8px;
+  font-size: 16px;
+}
+.map-text time {
+  font-weight: 650;
+  color: #36617d;
+  margin-right: 10px;
+}
+.thread div.answer {
+  border-radius: 16px 16px 16px 2px;
+  padding: 12px 15px;
+  display: grid;
+  gap: 8px;
+}
+.thread .answer p {
+  padding: 0;
+}
+.thread .answer .detail,
+.thread .answer .fine {
+  font-size: 13px;
+  color: #36566a;
+}
+.thread .phrase span {
+  display: block;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.thread .phrase small {
+  color: #36566a;
+}
+.thread > [role="alert"] {
+  background: #fdeee7;
+  color: #8a2a0c;
+}
+.start-point {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid #deeaed;
+  padding-top: 10px;
+}
+.start-point p {
+  padding: 4px 0;
+}
+.start-point [role="group"] .link {
+  margin-right: 18px;
+}
+.ask {
+  display: flex;
+  gap: 8px;
+  padding: 0 18px 10px;
+}
+.ask input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 1.5px solid #8aa4b6;
+  border-radius: 22px;
+  padding: 0 15px;
+  font-size: 16px;
+}
+.ask button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ink);
+  color: white;
+}
+.audio-guide .fine {
+  margin-top: 8px;
+}
+.days-cover {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  min-height: 190px;
+  display: flex;
+  align-items: flex-end;
+  color: white;
+}
+.days-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.days-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #08283ee0, #08283e8c 70%, #08283e66);
+}
+.days-cover div {
+  position: relative;
+  z-index: 1;
+  padding: 24px;
+}
+.days-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.days-layout .daybook,
+.days-layout .map-page,
+.days-layout .phone {
+  border: 1px solid #d7e3ea;
+  box-shadow: none;
+}
+.days-layout .phone {
+  border-radius: 16px;
+  max-width: none;
+}
+.days-layout .map-page {
+  margin: 0;
+}
+.days-layout .map {
+  flex: none;
+  aspect-ratio: 1.5;
+}
+.days-side {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+@media (max-width: 860px) {
+  .days-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 420px) {
+  .plan-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.days-cover h1 {
+  color: white;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.map-text > .fine {
+  text-align: left;
+}
+.map-text li {
+  display: flex;
+}
+.stops time,
+.full-trip li time,
+.map-text time {
+  flex: none;
+  min-width: 46px;
+  font-variant-numeric: tabular-nums;
+}
+.ask input {
+  margin: 0;
+}
+.start-point .link {
+  justify-self: start;
+}
+.plan-form .btn.secondary {
+  border: 1.5px solid var(--ink);
+}
+.plan-changes h4 {
+  margin: 8px 0 4px;
+  font-size: 20px;
+}
+.companion .chapter > .btn {
+  margin-top: 18px;
+}

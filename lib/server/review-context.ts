@@ -5,8 +5,17 @@ import { quote, journeyFor, currentOrder, allocations, replacementFor, type Comm
 import { Denied, lockTripChanges } from "./trips.ts";
 import { latest, claimsFor, filesFor } from "./documents.ts";
 import type { ObjectStore } from "./storage.ts";
+import type { FilingProvider } from "./filing-provider.ts";
 
-export type Desk = Commerce & { store: ObjectStore };
+// provider replaces the test filing provider in automated checks only.
+export type Desk = Commerce & { store: ObjectStore; provider?: FilingProvider };
+export type Baseline = {
+  by: "specialist" | "traveler";
+  revision: number;
+  at: string;
+  rows: { label: string; value: string }[];
+  docs: { kind: Kind; version: number }[];
+};
 export type Issue = {
   id: string;
   reason: string;
@@ -25,6 +34,10 @@ export type State = {
   private?: boolean;
   delay?: string;
   reviewed?: boolean;
+  // A booked or cancelled stay the traveler hasn't checked against this draft.
+  stay?: { label: string; address: string | null; filed: boolean };
+  // What the last reviewer saw, so later changes can be listed before filing.
+  baseline?: Baseline;
 };
 export type Application = {
   id: string;
@@ -50,6 +63,34 @@ export async function audit(q: Q, c: Application, actor: Actor | null, action: s
     ],
   );
 }
+// Any change to the draft ends an approval that has not been sent. A personal
+// step may already be done outside Poros, so only the traveler can end that one.
+async function voidUnsent(q: Q, c: Application) {
+  const ended = await q.query<{ id: string; revision: number }>(
+    `update filings set state='cancelled',reason='The application changed after you approved it.'
+     where case_id=$1 and state in ('awaiting_personal','queued') and mode<>'personal' returning id,revision`,
+    [c.id],
+  );
+  for (const f of ended.rows) await audit(q, c, null, "Filing approval ended · application changed", { filing: f.id });
+}
+// Sent or in progress outside Poros. Blocks a second attempt and any refund.
+export async function sentFiling(q: Q, pass: string) {
+  return (
+    await q.query<{ id: string; case_id: string; state: string }>(
+      "select id,case_id,state from filings where pass_id=$1 and sent_at is not null and state<>'not_sent'",
+      [pass],
+    )
+  ).rows[0];
+}
+export function setBaseline(c: Application, by: Baseline["by"], r: Context) {
+  c.state.baseline = {
+    by,
+    revision: c.version,
+    at: new Date().toISOString(),
+    rows: r.draft.rows.map(({ label, value }) => ({ label, value })),
+    docs: r.current.map((f) => ({ kind: f.kind, version: f.version })),
+  };
+}
 export async function saveCase(q: Q, c: Application, actor: Actor | null, action: string, refs: object = {}) {
   c.version++;
   const next = c.state.issue
@@ -57,12 +98,13 @@ export async function saveCase(q: Q, c: Application, actor: Actor | null, action
     : c.state.reviewed
       ? "Review complete · unfiled"
       : "Check your private draft";
-  await q.query("update cases set form_edition=$2,version=$3,next_action=$4,updated_at=now() where id=$1", [
-    c.id,
-    c.state.edition,
-    c.version,
-    next,
-  ]);
+  await voidUnsent(q, c);
+  await q.query(
+    `update cases set form_edition=$2,version=$3,updated_at=now(),next_action=case when exists
+     (select 1 from filings where case_id=$1 and state not in ('not_sent','cancelled')) then next_action else $4 end
+     where id=$1`,
+    [c.id, c.state.edition, c.version, next],
+  );
   await q.query("update case_states set state=$2 where case_id=$1", [c.id, JSON.stringify(c.state)]);
   await audit(q, c, actor, action, refs);
 }
@@ -171,7 +213,8 @@ export async function eligibility(q: Q, s: Desk, trip: string, account: string, 
   ).rows[0];
   if (!benefit) return null;
   const packageAllowed = map.allowPackage && pass.agreement.permissions.filing && route.coverage.permissions.filing;
-  return { ...route, map, pass: pass.id, benefit, packageAllowed };
+  const channel = side ? null : (pass.replacement ?? pass.agreement.channel);
+  return { ...route, map, pass: pass.id, benefit, packageAllowed, channel };
 }
 // Caller holds the same trip lock as checkout. Restoring a paused pass must
 // never resurrect a prior reviewer's grant or a traveler declaration.

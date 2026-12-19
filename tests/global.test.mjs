@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { itineraryText } from "../lib/itinerary.ts";
 import assert from "node:assert/strict";
 import rows from "../public/places-index.json" with { type: "json" };
 import {
@@ -16,7 +17,6 @@ import {
   sampleFor,
   estimate,
   routeIssue,
-  itineraryText,
 } from "../lib/travel.ts";
 import {
   initial,

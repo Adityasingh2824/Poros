@@ -1,3 +1,4 @@
+import type { FilingState } from "../filing.ts";
 import { asActor, type Actor, type Q } from "./db.ts";
 import { authorize, fingerprint } from "./offers.ts";
 import { Denied } from "./trips.ts";
@@ -10,6 +11,7 @@ import {
   invalidate,
   loadContext,
   saveCase,
+  setBaseline,
   stale,
   unavailable,
   validId,
@@ -109,8 +111,19 @@ export async function applicationView(s: Desk, actor: Actor, id: string) {
         [c.id, c.account_id],
       )
     ).rows;
-    const base = { id, trip: c.trip_id, version: c.version, history };
-    if (!r) return { ...base, held: true as const };
+    const filing =
+      (
+        await q.query<{ state: FilingState; recipient: string }>(
+          "select state,recipient from filings where case_id=$1 and state not in ('not_sent','cancelled')",
+          [c.id],
+        )
+      ).rows[0] ?? null;
+    const base = { id, trip: c.trip_id, version: c.version, history, filing };
+    if (!r) {
+      // A locked filing can show the change notice without returning the address or draft.
+      const stay = filing && state.stay?.filed ? { filed: true } : undefined;
+      return { ...base, held: true as const, state: { stay } };
+    }
     const coordinator =
       state.issue?.coordinator &&
       (
@@ -201,6 +214,7 @@ export async function changeApplication(s: Desk, actor: Actor, id: string, versi
         invalidate(c);
         state.answers = {};
         state.changed = [];
+        state.baseline = undefined;
         return saveCase(q, c, actor, "Removed all versions and revoked access", { kind: cmd.value });
       }
       const r = await loadContext(q, s, c);
@@ -254,7 +268,9 @@ export async function changeApplication(s: Desk, actor: Actor, id: string, versi
           return saveCase(q, c, actor, "Withdrew specialist access");
         case "declare":
           if (!r.ready || state.reviewed) throw new Denied("Complete every check before confirming the form.");
+          if (!state.baseline) setBaseline(c, "traveler", r);
           state.answers.declaration = true;
+          state.stay = undefined;
           state.reviewed = true;
           return saveCase(q, c, actor, "Traveler confirmed this draft · no filing");
         case "keep":

@@ -8,6 +8,8 @@ import { reconcilePayment, reconcileRefund } from "./payments.ts";
 import type { Config } from "./config.ts";
 import { processDocument, sweepDocuments } from "./document-jobs.ts";
 import { erase } from "./documents.ts";
+import { deliverFiling, reconcileFiling } from "./filing.ts";
+import { reconcileBooking } from "./bookings.ts";
 
 export type WorkerCtx = Ctx & { appUrl: string; testMode: boolean; cfg?: Config; now?: () => string };
 type Result = string;
@@ -142,13 +144,25 @@ async function deleteAccount(ctx: WorkerCtx, job: Job): Promise<Result> {
           [t.trip_id, account],
         )
       ).rows;
-      if (!others.length) await q.query("update trips set deleted_at = now() where id = $1", [t.trip_id]);
+      if (!others.length) {
+        await q.query("update trips set deleted_at = now() where id = $1", [t.trip_id]);
+        await q.query("delete from itineraries where trip_id = $1", [t.trip_id]);
+        await q.query("delete from booking_orders where trip_id = $1", [t.trip_id]);
+        await q.query("delete from sandbox_supplier_offers where trip_id = $1", [t.trip_id]);
+      }
       else if (t.organizer)
         await q.query(
           "update memberships set organizer = true where trip_id = $1 and account_id = $2 and not exists (select 1 from memberships where trip_id = $1 and organizer and account_id <> $3 and removed_at is null)",
           [t.trip_id, others[0].account_id, account],
         );
     }
+    // Unsent bookings end. A sent or confirmed one stays with the fellow travelers.
+    await q.query(
+      `update booking_orders o set state = 'cancelled', reason = 'A traveler left before this was booked.', payer_token = null
+       where state in ('draft', 'held', 'sold_out') and (created_by = $1 or payer_id = $1
+         or exists (select 1 from booking_travelers t where t.order_id = o.id and t.account_id = $1))`,
+      [account],
+    );
     await q.query("delete from memberships where account_id = $1", [account]);
     await q.query("delete from verified_identities where account_id = $1", [account]);
     await q.query("delete from profiles where account_id = $1", [account]);
@@ -181,6 +195,24 @@ const handlers: Record<string, (ctx: WorkerCtx, job: Job) => Promise<Result>> = 
     return processDocument({ ...ctx, cfg:ctx.cfg }, String(job.refs.case), String(job.refs.evidence));
   },
   "document.erase": (ctx, job) => asSystem(ctx.db, q => erase(q, ctx.store, String(job.refs.evidence))),
+  "filing.submit": async (ctx, job) => {
+    if (!ctx.cfg || !ctx.testMode) throw new Error("Sandbox disabled");
+    return deliverFiling({ ...ctx, cfg: ctx.cfg }, String(job.refs.filing));
+  },
+  // Looks up a saved attempt. Retries only the question, never the request.
+  "filing.check": async (ctx, job) => {
+    if (!ctx.cfg || !ctx.testMode) throw new Error("Sandbox disabled");
+    const result = await reconcileFiling({ ...ctx, cfg: ctx.cfg }, String(job.refs.filing));
+    if (result === "unconfirmed") throw new Error("Still unconfirmed");
+    return result;
+  },
+  // Asks about a saved booking. It never sends the purchase again.
+  "booking.check": async (ctx, job) => {
+    if (!ctx.cfg || !ctx.testMode) throw new Error("Sandbox disabled");
+    const result = await reconcileBooking({ ...ctx, cfg: ctx.cfg }, String(job.refs.booking));
+    if (result === "unconfirmed" || result === "paid") throw new Error("Still waiting");
+    return result;
+  },
   "pass.reconcile": async (ctx, job) => {
     if (!ctx.testMode || !ctx.cfg) throw new Error("Sandbox disabled");
     await reconcilePayment({ db: ctx.db, cfg: ctx.cfg }, String(job.refs.order));
@@ -209,7 +241,7 @@ export async function runOnce(ctx: WorkerCtx, worker: string, leaseSeconds = 60)
     const owned = await complete(ctx.db, job, worker);
     logEvent("job.done", { job: job.id, kind: job.kind, attempt: job.attempts, ms: Date.now() - t, reason: result, status: owned ? "done" : "lease lost" });
   } catch (e) {
-    const reason = job.kind.startsWith("document.") ? "Check private file processing" : job.kind.startsWith("pass.") ? "Check test provider reconciliation" : e instanceof Error ? e.message : "error";
+    const reason = job.kind.startsWith("document.") ? "Check private file processing" : job.kind.startsWith("filing.") ? "Check the test filing provider" : job.kind.startsWith("booking.") ? "Check the test supplier" : job.kind.startsWith("pass.") ? "Check test provider reconciliation" : e instanceof Error ? e.message : "error";
     const dead = await fail(ctx.db, job, worker, reason);
     logEvent("job.failed", { job: job.id, kind: job.kind, attempt: job.attempts, ms: Date.now() - t, status: dead ? "dead" : "retry", reason });
   }

@@ -7,6 +7,7 @@ import {
   loadContext,
   reviewScope,
   saveCase,
+  setBaseline,
   staffCheck,
   stale,
   unavailable,
@@ -189,6 +190,7 @@ export async function decide(
     } else if (issue.quote?.amountMinor !== r.fee || issue.quote.approvedBy !== c.account_id) throw stale();
     await endAssignment(q, id, "completed");
     c.state.issue = undefined;
+    setBaseline(c, "specialist", r);
     c.state.resolved = true;
     c.state.delay = undefined;
     await saveCase(q, c, actor, "Resolved review · returned to traveler", {

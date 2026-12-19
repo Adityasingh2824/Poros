@@ -45,8 +45,8 @@ export function ImportDraft({ open }: { open: boolean }) {
         {t.start && t.end ? " · " + t.start + " to " + t.end : ""}
       </p>
       <p className="acct-fine">
-        Copied: places, dates, budget, pace and interests. Never copied: names, passport, residence, purpose, host
-        address, checklist progress, consent or approvals.
+        Copied: places, dates, budget, pace, interests and changes to your day plan. Never copied: names, passport,
+        residence, purpose, where you’re staying, notes, spending, checklist progress, consent or approvals.
       </p>
       {(needFrom || needTo) && (
         <fieldset className="acct-form">

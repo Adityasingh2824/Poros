@@ -1,0 +1,47 @@
+{
+  "note": "Fictional venues and simulated rate",
+  "edit": "Swapped “Hillside Dumplings (test)” for “Pier Chowder (test)”. “Pine Hill Playground (test)” now starts at 16:30.",
+  "before": {
+    "revision": 2,
+    "perPersonUsd": 246.15,
+    "day5": [
+      "09:30 · Volcano Garden (test)",
+      "13:00 · Ferry tour ticket · Local transport 25 min · fixed",
+      "15:00 · Hillside Dumplings (test) · Local transport 20 min",
+      "16:15 · Pine Hill Playground (test) · Walk 5 min"
+    ],
+    "download": [
+      "Planned stops and travel between them $492.30 for the group",
+      "Plan revision 2. Times are local. Travel times are estimates. This plan isn’t proof of a reservation."
+    ]
+  },
+  "after": {
+    "revision": 3,
+    "perPersonUsd": 253.02,
+    "day5": [
+      "09:30 · Volcano Garden (test)",
+      "13:00 · Ferry tour ticket · Local transport 25 min · fixed",
+      "15:00 · Pier Chowder (test) · Walk 5 min",
+      "16:30 · Pine Hill Playground (test) · Local transport 20 min"
+    ],
+    "download": [
+      "Planned stops and travel between them $506.04 for the group",
+      "Plan revision 3. Times are local. Travel times are estimates. This plan isn’t proof of a reservation."
+    ]
+  },
+  "sameEditSentAgain": {
+    "recognizedAsRepeat": true,
+    "revision": 3,
+    "perPersonUsd": 253.02,
+    "day5": [
+      "09:30 · Volcano Garden (test)",
+      "13:00 · Ferry tour ticket · Local transport 25 min · fixed",
+      "15:00 · Pier Chowder (test) · Walk 5 min",
+      "16:30 · Pine Hill Playground (test) · Local transport 20 min"
+    ],
+    "download": [
+      "Planned stops and travel between them $506.04 for the group",
+      "Plan revision 3. Times are local. Travel times are estimates. This plan isn’t proof of a reservation."
+    ]
+  }
+}

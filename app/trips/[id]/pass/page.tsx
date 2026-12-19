@@ -10,6 +10,7 @@ import { requireActor, server } from "@/lib/server/next";
 import { getTrip } from "@/lib/server/trips";
 import { passView } from "@/lib/server/passes";
 import { planFor } from "@/lib/server/offers";
+import { savedPlan } from "@/lib/server/itinerary";
 import { serviceText } from "@/lib/coverage";
 import { locations, travelDates } from "@/lib/travel";
 import { shortPlace } from "@/lib/geo";
@@ -48,6 +49,11 @@ function Resolution({ trip, view }: { trip: string; view: View }) {
   const p = view.pass;
   if (!p || !p.channel) return null;
   const alt = p.alternative;
+  const filing = p.filing && (
+    <Link className="btn dark" href={"/cases/" + p.filing + "/filing"}>
+      Open filing and status
+    </Link>
+  );
   if (p.state === "refunding" || p.state === "refunded")
     return (
       <section className="pass-resolution">
@@ -64,6 +70,7 @@ function Resolution({ trip, view }: { trip: string; view: View }) {
     return (
       <section className="pass-resolution">
         <h2>{p.attempt === "refused" ? "Simulated official refusal" : "Earlier submission confirmed"}</h2>
+        {filing}
         <p>The application was submitted in this exercise. The pre-submission refund policy doesn’t apply.</p>
       </section>
     );
@@ -77,12 +84,16 @@ function Resolution({ trip, view }: { trip: string; view: View }) {
           <>
             <strong>Checking an earlier attempt</strong>
             <p>Wait for confirmation before changing route or requesting a refund.</p>
-            <Action trip={trip} token={p.token} action="not_sent">
-              Simulate confirmation of no submission
-            </Action>
-            <Action trip={trip} token={p.token} action="filed" secondary>
-              Simulate confirmation of filing
-            </Action>
+            {filing || (
+              <>
+                <Action trip={trip} token={p.token} action="not_sent">
+                  Simulate confirmation of no submission
+                </Action>
+                <Action trip={trip} token={p.token} action="filed" secondary>
+                  Simulate confirmation of filing
+                </Action>
+              </>
+            )}
           </>
         ) : (
           <>
@@ -118,18 +129,25 @@ function Resolution({ trip, view }: { trip: string; view: View }) {
       <p>
         {p.channel.recipient} · {p.channel.timing} · {usd(p.channel.extraMinor)} extra
       </p>
-      <p>{p.channel.steps} Nothing has been shared or submitted.</p>
+      <p>
+        {p.channel.steps} {filing ? "An attempt is open. Check its status." : "Nothing has been submitted."}
+      </p>
+      {filing}
       <details className="test-controls">
         <summary>Simulate a route change or refusal</summary>
         <Action trip={trip} token={p.token} action="lost" secondary>
           Simulate unavailable route
         </Action>
-        <Action trip={trip} token={p.token} action="uncertain" secondary>
-          Simulate loss with an unresolved attempt
-        </Action>
-        <Action trip={trip} token={p.token} action="refused" secondary>
-          Simulate refusal after filing
-        </Action>
+        {!filing && (
+          <>
+            <Action trip={trip} token={p.token} action="uncertain" secondary>
+              Simulate loss with an unresolved attempt
+            </Action>
+            <Action trip={trip} token={p.token} action="refused" secondary>
+              Simulate refusal after filing
+            </Action>
+          </>
+        )}
       </details>
     </section>
   );
@@ -282,7 +300,7 @@ export default async function Page({ params, searchParams }: PageProps<"/trips/[
   const actor = await requireActor("/trips/" + id + "/pass");
   const trip = /^[0-9a-f-]{36}$/.test(id) && !actor.staffRole && (await getTrip(s.db, actor, id));
   if (!trip || !trip.you.traveler) notFound();
-  const plan = planFor(trip);
+  const plan = { ...planFor(trip), itinerary: await savedPlan(s, actor, id) };
   const v = await passView(s, actor, id);
   const active = v.status === "paid" && ["active", "paused"].includes(v.pass?.state ?? "");
   const channel = v.agreement.channel;
@@ -355,8 +373,8 @@ export default async function Page({ params, searchParams }: PageProps<"/trips/[
               </Link>
             </section>
             <div className="preview-pair">
-              <DayPlan trip={plan} active={active} />
-              <Costs trip={plan} netPass={v.status === "paid" ? v.total - v.refunded : undefined} />
+              <DayPlan trip={plan} active={active} sandbox={s.cfg.testMode} />
+              <Costs trip={plan} sandbox={s.cfg.testMode} netPass={v.status === "paid" ? v.total - v.refunded : undefined} />
             </div>
             {!active && <Suggestions trip={plan} />}
             <Link className="acct-link" href={"/trips/" + id}>

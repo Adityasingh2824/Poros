@@ -72,6 +72,7 @@ export async function sweepDocuments(q: Q) {
     if (latest(files, true).some((f) => expired.includes(f))) {
       invalidate(c);
       c.state.answers = {};
+      c.state.baseline = undefined;
       c.state.changed = [];
       await endAssignment(q, id, "expired evidence");
       await saveCase(q, c, null, "Expired evidence removed");

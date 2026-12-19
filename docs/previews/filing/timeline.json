@@ -1,0 +1,179 @@
+{
+  "simulation": true,
+  "partner": [
+    {
+      "at": "2026-12-19T14:31:17.550Z",
+      "action": "Approved this exact version for filing",
+      "actor": "traveler",
+      "revision": 12
+    },
+    {
+      "at": "2026-12-19T14:31:20.957Z",
+      "action": "Completed a personal step",
+      "actor": "traveler",
+      "revision": 12
+    },
+    {
+      "at": "2026-12-19T14:31:20.984Z",
+      "action": "Saved the request before sending",
+      "actor": "poros",
+      "revision": 12
+    },
+    {
+      "at": "2026-12-19T14:31:21.040Z",
+      "action": "Partner has the application · not filed yet",
+      "actor": "poros",
+      "revision": 12
+    },
+    {
+      "at": "2026-12-19T14:31:21.439Z",
+      "action": "Reviewer acknowledgment received · not a filing receipt",
+      "actor": "poros",
+      "revision": 12
+    },
+    {
+      "at": "2026-12-19T14:31:32.972Z",
+      "action": "Filing receipt verified",
+      "actor": "poros",
+      "revision": 12
+    },
+    {
+      "at": "2026-12-19T14:31:33.571Z",
+      "action": "Repeated provider message · no change",
+      "actor": "poros",
+      "revision": 12
+    },
+    {
+      "at": "2026-12-19T14:31:34.602Z",
+      "action": "Approved an appointment time",
+      "actor": "traveler",
+      "revision": 12
+    },
+    {
+      "at": "2026-12-19T14:31:34.687Z",
+      "action": "Appointment slot was taken",
+      "actor": "poros",
+      "revision": 12
+    },
+    {
+      "at": "2026-12-19T14:31:38.106Z",
+      "action": "Approved an appointment time",
+      "actor": "traveler",
+      "revision": 12
+    },
+    {
+      "at": "2026-12-19T14:31:38.213Z",
+      "action": "Appointment confirmed",
+      "actor": "poros",
+      "revision": 12
+    },
+    {
+      "at": "2026-12-19T14:31:38.601Z",
+      "action": "Authority requested more information",
+      "actor": "poros",
+      "revision": 12
+    },
+    {
+      "at": "2026-12-19T14:31:39.104Z",
+      "action": "Added follow-up evidence privately",
+      "actor": "traveler",
+      "revision": 12
+    },
+    {
+      "at": "2026-12-19T14:31:39.569Z",
+      "action": "Scan passed · checked draft",
+      "actor": "poros",
+      "revision": 13
+    },
+    {
+      "at": "2026-12-19T14:31:42.831Z",
+      "action": "Approved a follow-up response",
+      "actor": "traveler",
+      "revision": 13
+    },
+    {
+      "at": "2026-12-19T14:31:42.943Z",
+      "action": "Follow-up receipt verified",
+      "actor": "poros",
+      "revision": 13
+    },
+    {
+      "at": "2026-12-19T14:31:43.344Z",
+      "action": "Official decision received",
+      "actor": "poros",
+      "revision": 13
+    }
+  ],
+  "lostAnswer": [
+    {
+      "at": "2026-12-19T14:31:27.142Z",
+      "action": "Approved this exact version for filing",
+      "actor": "traveler",
+      "revision": 6
+    },
+    {
+      "at": "2026-12-19T14:31:27.368Z",
+      "action": "Completed a personal step",
+      "actor": "traveler",
+      "revision": 6
+    },
+    {
+      "at": "2026-12-19T14:31:27.391Z",
+      "action": "Saved the request before sending",
+      "actor": "poros",
+      "revision": 6
+    },
+    {
+      "at": "2026-12-19T14:31:32.311Z",
+      "action": "Filing receipt verified",
+      "actor": "poros",
+      "revision": 6
+    }
+  ],
+  "routeClosed": [
+    {
+      "at": "2026-12-19T14:31:48.412Z",
+      "action": "Approved this exact version for filing",
+      "actor": "traveler",
+      "revision": 4
+    },
+    {
+      "at": "2026-12-19T14:31:48.644Z",
+      "action": "Completed a personal step",
+      "actor": "traveler",
+      "revision": 4
+    },
+    {
+      "at": "2026-12-19T14:31:48.667Z",
+      "action": "Saved the request before sending",
+      "actor": "poros",
+      "revision": 4
+    },
+    {
+      "at": "2026-12-19T14:31:49.840Z",
+      "action": "Trip pass changed · permissions cleared",
+      "actor": "traveler",
+      "revision": 5
+    },
+    {
+      "at": "2026-12-19T14:31:50.245Z",
+      "action": "Provider confirmed no submission",
+      "actor": "poros",
+      "revision": 5
+    }
+  ],
+  "personal": [
+    {
+      "at": "2026-12-19T14:31:53.718Z",
+      "action": "Approved this exact version for filing",
+      "actor": "traveler",
+      "revision": 7
+    },
+    {
+      "at": "2026-12-19T14:31:56.974Z",
+      "action": "Filing receipt verified",
+      "actor": "poros",
+      "revision": 7
+    }
+  ]
+}

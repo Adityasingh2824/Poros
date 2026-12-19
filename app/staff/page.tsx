@@ -8,8 +8,9 @@ import { assignAction } from "@/app/actions";
 import { countryByCode } from "@/lib/geo";
 import "../account.css";
 import "../reviews.css";
-import { ReviewQueue } from "@/components/account/ReviewDesk";
+import { FilingQueue, ReviewQueue } from "@/components/account/ReviewDesk";
 import { reviewQueue } from "@/lib/server/specialists";
+import { filingQueue } from "@/lib/server/filing-desk";
 
 export const metadata: Metadata = { title: "Work queue — Poros", robots: { index: false } };
 const country = (c: string) => countryByCode(c)?.name ?? c;
@@ -26,6 +27,7 @@ export default async function Page({ searchParams }: PageProps<"/staff">) {
   const shell = { actor, testMode: s.cfg.testMode, notice: one(q.notice), error: one(q.error), wide: true };
   if (actor.staffRole === "coordinator") {
     const { cases, specialists } = await coordinatorQueue(s, actor);
+    const filings = (await filingQueue(s, actor)).map((f) => ({ ...f, place: country(f.destination) }));
     return (
       <Shell {...shell}>
         <div>
@@ -36,6 +38,7 @@ export default async function Page({ searchParams }: PageProps<"/staff">) {
           </p>
         </div>
         <ReviewQueue items={items} coordinator />
+        <FilingQueue items={filings} />
         {cases.length > 0 && (
           <div className="acct-scroll">
             <table>
@@ -88,7 +91,7 @@ export default async function Page({ searchParams }: PageProps<"/staff">) {
             </table>
           </div>
         )}
-        {cases.length === 0 && !items.length && <p className="muted">Nothing is waiting.</p>}
+        {cases.length === 0 && !items.length && !filings.length && <p className="muted">Nothing is waiting.</p>}
       </Shell>
     );
   }

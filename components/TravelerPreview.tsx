@@ -3,13 +3,14 @@ import { ChevronDown, Download } from "lucide-react";
 import {
   pricing,
   money,
-  itineraryText,
   locations,
   routeIssue,
   travelDates,
 } from "@/lib/travel";
 import { locationLabel, regions, shortPlace } from "@/lib/geo";
 import { useTrip } from "./TripContext";
+import { openPlan } from "./planTab";
+import { itineraryText } from "@/lib/itinerary";
 import { assess, registry } from "@/lib/coverage";
 import {
   EntryQuestions,
@@ -179,8 +180,8 @@ export function Summary() {
         </p>
       </div>
       <div className="preview-pair">
-        <Costs trip={t} />
-        <DayPlan trip={t} />
+        <Costs trip={t} sandbox={!!account?.sandbox} />
+        <DayPlan trip={t} sandbox={!!account?.sandbox} />
       </div>
       <div>
         <h3>Preliminary entry checks</h3>
@@ -268,7 +269,10 @@ export function Summary() {
           <small>Purchases are disabled outside the test environment.</small>
         )}
       </div>
-      <button className="btn dark" onClick={() => go("itinerary")}>
+      <button className="btn dark" onClick={() => {
+          go("itinerary");
+          if (!d) openPlan("journal");
+        }}>
         {d ? "Explore my itinerary" : "Open travel journal"}
       </button>
       <DownloadPlan />
@@ -280,7 +284,7 @@ export function Summary() {
   );
 }
 export function DownloadPlan() {
-  const { trip, show } = useTrip();
+  const { trip, show, account } = useTrip();
   if (routeIssue(trip))
     return (
       <button className="link" onClick={() => show("planner")}>
@@ -293,7 +297,7 @@ export function DownloadPlan() {
       download={"Poros-" + trip.to!.code + ".txt"}
       href={
         "data:text/plain;charset=utf-8," +
-        encodeURIComponent(itineraryText(trip))
+        encodeURIComponent(itineraryText(trip, !!account?.sandbox))
       }
     >
       <Download size={16} />

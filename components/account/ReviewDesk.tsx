@@ -3,6 +3,9 @@ import { Clock3, ShieldCheck } from "lucide-react";
 import type { reviewQueue, specialistView } from "@/lib/server/specialists";
 import { assignmentAction, decisionAction } from "@/app/review-actions";
 import { outcomes } from "@/lib/coverage";
+import { filingStates } from "@/lib/filing";
+import { followUpAction } from "@/app/filing-actions";
+import type { filingQueue } from "@/lib/server/filing-desk";
 
 export function timeLabel(time?: Date) {
   return time
@@ -81,6 +84,43 @@ export function ReviewQueue({
   );
 }
 
+export function FilingQueue({
+  items,
+}: {
+  items: (Awaited<ReturnType<typeof filingQueue>>[number] & { place: string })[];
+}) {
+  if (!items.length) return null;
+  return (
+    <section className="rv" aria-label="Filings to follow up">
+      <h2>Filings to follow up</h2>
+      {items.map((item) => (
+        <article className="acct-card rv-task" key={item.id}>
+          <div className="rv-stack">
+            <p className="rv-kicker">
+              <Clock3 aria-hidden size={16} />
+              {item.sent ? "Sent " + timeLabel(item.sent) : "Not sent"} · {item.id.slice(0, 8)}
+            </p>
+            <h3>
+              {item.place} · {filingStates[item.state]}
+            </h3>
+            <p>{item.recipient}</p>
+            {item.conflict && (
+              <p className="rv-warning">
+                The provider sent conflicting messages. Contact the provider before any step.
+              </p>
+            )}
+            {item.waiting && <p>An appointment or reply is waiting for confirmation.</p>}
+          </div>
+          <form action={followUpAction}>
+            <input type="hidden" name="case" value={item.id} />
+            <button className="btn dark">Check provider status</button>
+          </form>
+        </article>
+      ))}
+    </section>
+  );
+}
+
 export function Reviewer({ review: r }: { review: Awaited<ReturnType<typeof specialistView>> }) {
   const canAct = !!r.revision && r.files.length > 0;
   return (
@@ -91,7 +131,9 @@ export function Reviewer({ review: r }: { review: Awaited<ReturnType<typeof spec
           <ShieldCheck size={17} aria-hidden /> {r.name} · Specialist review
         </p>
         <h1>{r.issue}</h1>
-        <p>Due {timeLabel(r.due)} · Only approved evidence is shown. You cannot file or change this application.</p>
+        <p>
+          Due {timeLabel(r.due)} · Only approved evidence is shown. You cannot file or change this application.
+        </p>
       </header>
       <div className="rv-layout">
         <form className="acct-card" action={decisionAction}>

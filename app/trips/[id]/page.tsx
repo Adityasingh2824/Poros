@@ -53,6 +53,14 @@ export default async function Page({ params, searchParams }: PageProps<"/trips/[
 
       {trip.you.traveler && !actor.staffRole && <section className="acct-card pass-invite">
         <div>
+          <h2>Your days</h2>
+          <p>See today’s next stop, change your plan and ask for help along the way.</p>
+        </div>
+        <Link className="btn dark" href={"/trips/" + id + "/days"}>Open day plan</Link>
+      </section>}
+
+      {trip.you.traveler && !actor.staffRole && <section className="acct-card pass-invite">
+        <div>
           <h2>Free preview & trip pass</h2>
           <p>See your sample day, costs and preliminary entry checks. You can keep planning without a pass.</p>
         </div>

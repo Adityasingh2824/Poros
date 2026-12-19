@@ -13,7 +13,7 @@ import {
 import { Denied } from "./trips.ts";
 import { requireProvider } from "./provider.ts";
 import { enqueue } from "./queue.ts";
-import { suspendApplications } from "./review-context.ts";
+import { sentFiling, suspendApplications } from "./review-context.ts";
 
 const closed = (p: Allocation) => p.attempt === "filed" || p.attempt === "refused";
 const version = (s: Commerce, p: Allocation) =>
@@ -103,6 +103,7 @@ export async function passView(s: Commerce, actor: Actor, trip: string) {
         attempt: mine.attempt,
         channel,
         replaced: !!mine.replacement,
+        filing: (await sentFiling(q, mine.id))?.case_id,
         paused,
         alternative: paused && route?.alternative,
       },
@@ -137,12 +138,15 @@ export async function resolvePass(
     const paused = pass.state === "paused" || lost;
     const record = (action: string, refs = {}) =>
       history(q, trip, actor.accountId, action, { pass: pass.id, ...refs }, true);
+    // A recorded attempt is settled only by the provider's evidence.
+    if (["uncertain", "refused", "not_sent", "filed"].includes(action) && (await sentFiling(q, pass.id)))
+      throw new Denied("Check this filing from your application. The provider must confirm its status.");
     if (action === "lost" || action === "uncertain") {
       if (paused) throw new Denied("Filing is already paused.");
       await suspendApplications(q, actor, trip);
       await q.query(
         "update trip_passes set state='paused',lost_channels=array_append(lost_channels,$2),attempt=$3 where id=$1",
-        [pass.id, current.id, action === "uncertain" ? "unknown" : "none"],
+        [pass.id, current.id, action === "uncertain" || pass.attempt === "unknown" ? "unknown" : "none"],
       );
       return record(
         action === "uncertain"

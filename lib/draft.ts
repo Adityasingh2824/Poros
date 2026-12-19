@@ -9,7 +9,9 @@ import {
   themes,
   place,
   countryPlace,
+  routeIssue,
 } from "./travel.ts";
+import { fromIndoor, maxDays, readItinerary } from "./itinerary.ts";
 
 type Plan = typeof emptyPlan;
 type Alternatives = { from?: Location; to?: Location; passport?: string };
@@ -34,16 +36,17 @@ function key(t: Trip) {
 }
 function plan(t: Partial<Plan>): Plan {
   return {
-    day: Number.isInteger(t.day) ? Math.max(0, Math.min(2, t.day!)) : 0,
+    day: Number.isInteger(t.day) ? Math.max(0, Math.min(maxDays - 1, t.day!)) : 0,
     direct: t.direct === true,
     hotel: t.hotel === true,
     notes: Array.isArray(t.notes)
-      ? t.notes.slice(0, 3).map((s) => (typeof s === "string" ? s : ""))
+      ? t.notes.slice(0, maxDays).map((s) => (typeof s === "string" ? s : ""))
       : [],
     spent: Array.isArray(t.spent)
-      ? t.spent.slice(0, 3).map((a) => (Number.isFinite(a) ? a : 0))
+      ? t.spent.slice(0, maxDays).map((a) => (Number.isFinite(a) ? a : 0))
       : [],
-    indoor: Array.isArray(t.indoor) ? t.indoor.slice(0, 3).map(Boolean) : [],
+    // Checked against its own route when that route is opened.
+    itinerary: t.itinerary ?? null,
   };
 }
 export function changeDraft(prev: Draft, delta: Partial<Trip>): Draft {
@@ -56,6 +59,7 @@ export function changeDraft(prev: Draft, delta: Partial<Trip>): Draft {
   if (key(old) !== key(trip)) {
     plans = { ...plans, [key(old)]: plan(old) };
     Object.assign(trip, plans[key(trip)] ?? emptyPlan);
+    trip.itinerary = readItinerary(trip.itinerary, trip);
     trip.travelers = trip.travelers.map((p) => ({
       ...p,
       checks: [],
@@ -70,7 +74,7 @@ export function changeDraft(prev: Draft, delta: Partial<Trip>): Draft {
       { length: trip.people },
       (_, i) => trip.travelers[i] ?? emptyTraveler(),
     );
-  trip.day = Math.min(trip.day, days(trip) - 1, 2);
+  trip.day = Math.min(trip.day, days(trip) - 1, maxDays - 1);
   return { ...prev, trip, plans, confirm };
 }
 export function editPerson(
@@ -199,6 +203,7 @@ export function readDraft(raw: string, legacy = false): Draft {
     stops: Array.isArray(t.stops) ? t.stops.map(location).filter(Boolean) : [],
   };
   trip.day = Math.min(trip.day, days(trip) - 1);
+  trip.itinerary = routeIssue(trip) ? null : (readItinerary(t.itinerary, trip) ?? fromIndoor(trip, t.indoor));
   const plans: Draft["plans"] = {};
   const confirm: Alternatives = {};
   if (legacy) {

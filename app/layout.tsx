@@ -8,6 +8,7 @@ import "./experience.css";
 import "./responsive.css";
 import "./planner.css";
 import "./pass.css";
+import "./days.css";
 
 export const metadata: Metadata = {
   title: "Poros — The world is closer than you think.",

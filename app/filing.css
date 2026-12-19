@@ -1,0 +1,102 @@
+.fl-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-weight: 750;
+  background: #fff1cf;
+  color: #5a3d00;
+}
+.fl-status.settled {
+  background: #dcf3e3;
+  color: #11451f;
+}
+.fl-status.stopped {
+  background: #e8eef2;
+  color: #2b4557;
+}
+.rv .fl-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px 20px;
+  margin: 0;
+}
+.fl-facts dt {
+  color: #35546b;
+  font-size: 0.87rem;
+}
+.fl-facts dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+}
+.fl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.fl-list > li {
+  padding: 13px 15px;
+  border: 1px solid #d8e7ec;
+  border-radius: 12px;
+  background: #fff;
+  display: grid;
+  gap: 8px;
+}
+.fl-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+}
+.fl-change del {
+  color: #6c2a2a;
+}
+.fl-change ins {
+  text-decoration: none;
+  font-weight: 700;
+  color: #11451f;
+}
+.fl-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.fl-log li {
+  border-left: 2px solid #9ad4e9;
+  padding: 2px 14px;
+}
+.fl-digest {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.rv .fl-test {
+  border-style: dashed;
+  border-color: #b98a1e;
+  background: #fffaf0;
+}
+.fl-test .acct-row {
+  align-items: flex-start;
+  gap: 4px 18px;
+}
+@media (max-width: 480px) {
+  .rv .fl-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.rv .rv-next > ul {
+  margin: 0;
+  padding-left: 22px;
+  line-height: 1.6;
+}
+.rv .acct-card > a.btn,
+.rv .rv-next > form > .btn {
+  justify-self: start;
+}

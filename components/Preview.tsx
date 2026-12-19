@@ -1,5 +1,6 @@
 import { CalendarDays, Compass, Wallet } from "lucide-react";
-import { days, estimate, money, ranked, sampleFor, schedule, type Traveler, type Trip } from "@/lib/travel";
+import { days, money, ranked, sampleFor, type Traveler, type Trip } from "@/lib/travel";
+import { calendar, phaseLabel, planOf, tripCosts } from "@/lib/itinerary";
 import { shortPlace } from "@/lib/geo";
 import { askPermission, outcomes, registry, serviceText, type Coverage, type Journey } from "@/lib/coverage";
 
@@ -110,32 +111,16 @@ export function EntryResult({
   );
 }
 
-const ideas = {
-  Food: "Browse a local market",
-  Nature: "Find a walking trail",
-  Culture: "Explore the old town or a museum",
-  Beaches: "Plan a waterfront break",
-};
-function activities(t: Trip, day: number) {
-  const d = sampleFor(t.to);
-  if (d && day < d.sights.length) return schedule(d, t, day);
-  const theme = t.themes[day % t.themes.length] ?? "Culture";
-  return [
-    { time: t.pace === "Easy" ? "10:30" : "09:00", name: ideas[theme] },
-    { time: "13:00", name: "Try a local lunch near your stay" },
-    {
-      time: "15:30",
-      name: t.pace === "Full" ? "Explore a second neighborhood" : "Take a break and plan your evening",
-    },
-  ];
-}
-export function DayPlan({ trip, active = false }: { trip: Trip; active?: boolean }) {
+export function DayPlan({ trip, active = false, sandbox }: { trip: Trip; active?: boolean; sandbox: boolean }) {
+  const plan = planOf(trip, sandbox);
+  const cal = calendar(trip, plan.settings);
   const city = sampleFor(trip.to)?.city ?? shortPlace(trip.to!);
   const day = (i: number) => (
     <ol className="plan-clock">
-      {activities(trip, i).map((a) => (
-        <li key={a.time}>
-          <time>{a.time}</time>
+      {cal[i].phase === "transit" && <li>{phaseLabel(cal[i])}</li>}
+      {plan.items.filter((a) => a.day === i).map((a) => (
+        <li key={a.id}>
+          <time>{a.start}</time>
           <span>{a.name}</span>
         </li>
       ))}
@@ -162,9 +147,8 @@ export function DayPlan({ trip, active = false }: { trip: Trip; active?: boolean
     </section>
   );
 }
-export function Costs({ trip: t, netPass }: { trip: Trip; netPass?: number }) {
-  const d = sampleFor(t.to);
-  const cost = d && estimate(d, t);
+export function Costs({ trip: t, netPass, sandbox }: { trip: Trip; netPass?: number; sandbox: boolean }) {
+  const cost = tripCosts(t, sandbox);
   const lodging = cost && cost.rooms * cost.room * (days(t) - 1);
   const fare = cost?.flight ? cost.flight * t.people : null;
   return (

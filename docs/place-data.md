@@ -15,11 +15,11 @@ The local files retain the GeoNames attribution and license through this notice 
 - The country catalog ships with the UI. The first place search fetches the city and airport index from the same site. After it loads, typing, filtering, and selecting happen in the tab. Country selection and custom places also work if the index fails to load. A fresh offline visit still needs the app itself.
 - Country IDs start with `c` followed by the country code. City IDs use `g` and the GeoNames ID. Airport IDs use `a` and the OurAirports record ID. The five columns of each compact index row store ID, name, country code, area or IATA code, and an alternate name or municipality.
 - Search compares Unicode names, accent-insensitive spellings, codes, local aliases and area names. Aliases are selective. For example, search for Bali and select Ubud in Indonesia for the sample itinerary. Smaller settlements and some alternate scripts are absent. A custom entry uses the original spelling and an explicit country or territory. The ID uses the normalized name within that country. A custom entry has no linked illustration, narration, fare or entry source.
-- For planning examples see the [global preview gallery](./previews/global/README.md). The ten selected destinations in [travel.ts](../lib/travel.ts) supply all sample itineraries. Matching an exact sample city or its country enables the corresponding sample. Other cities in the same country keep their own route and journal.
+- For planning examples see the [global preview gallery](./previews/global/README.md). The ten selected destinations in [travel.ts](../lib/travel.ts) supply all sample itineraries. Test mode adds fictional venues in Auckland. Matching an exact sample city or its country enables the corresponding sample. Other cities in the same country keep their own route and journal.
 
 ## Refreshing the snapshot
 
-Run these commands from the project root with Python 3 and Node 24. The first command downloads the four public files into the ignored `tmp` directory and rewrites [countries.json](../lib/countries.json) and [places-index.json](../public/places-index.json). Pass `--offline` to reuse the local inputs.
+Run these commands from the project root with Python 3 and Node 24. The first command downloads the four public files into the ignored `tmp` directory and rewrites [countries.json](../lib/countries.json), [places-index.json](../public/places-index.json) and [place-zones.json](../public/place-zones.json), which holds the GeoNames time zones. Pass `--offline` to reuse the local inputs.
 
 ```powershell
 python scripts/build_places.py

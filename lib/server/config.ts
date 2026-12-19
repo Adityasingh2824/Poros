@@ -7,6 +7,10 @@ export type Config = {
   storageDir: string;
   appUrl: string;
   checkout: "local" | "stripe" | "off";
+  // Test filing provider or nothing. A live value does not exist.
+  filing: "local" | "off";
+  // Simulated travel suppliers or nothing. A live value does not exist.
+  bookings: "local" | "off";
   stripeKey?: string;
   webhookSecret?: string;
 };
@@ -27,6 +31,10 @@ export function config(env: Record<string, string | undefined> = process.env): C
           : !env.POROS_CHECKOUT || env.POROS_CHECKOUT === "local"
             ? "local"
             : "off",
+    filing:
+      env.POROS_TEST_MODE === "1" && (!env.POROS_FILING || env.POROS_FILING === "local") ? "local" : "off",
+    bookings:
+      env.POROS_TEST_MODE === "1" && (!env.POROS_BOOKINGS || env.POROS_BOOKINGS === "local") ? "local" : "off",
     stripeKey: env.STRIPE_TEST_SECRET_KEY,
     webhookSecret: env.STRIPE_TEST_WEBHOOK_SECRET,
     databaseUrl: env.DATABASE_URL || null,

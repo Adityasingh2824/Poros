@@ -13,6 +13,7 @@ import {
   PricingCalculator,
   TravelDialog,
 } from "@/components/Planner";
+import { LocalPlan } from "@/components/PlanStore";
 import { InteractiveItinerary, TravelCompanion } from "@/components/Adventure";
 
 export default function Home() {
@@ -24,8 +25,10 @@ export default function Home() {
         <OceanEnvironment>
           <TravelPlanner />
           <VisaPreparation />
-          <InteractiveItinerary />
-          <TravelCompanion />
+          <LocalPlan>
+            <InteractiveItinerary />
+            <TravelCompanion />
+          </LocalPlan>
         </OceanEnvironment>
         <div className="arrival">
           <PricingCalculator />
