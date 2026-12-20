@@ -73,7 +73,7 @@ Stop the development server first. From the project root, run `npm run db:setup`
 | [Document review](docs/phase-4.md) | Resolve a name mismatch and approve specific versions for a specialist. |
 | [Filing and tracking](docs/phase-5.md) | Rehearse submission, appointments, and follow-ups with a test provider. |
 | [Shared day plans](docs/phase-6.md) | Recover a lost edit without applying it twice. |
-| [Booking tests](tests/bookings.test.mjs) | Inspect the simulated flight and hotel workflows, including price changes and spending limits. |
+| [Flights and stays](docs/phase-7.md) | Give an organizer a spending limit, check a revised price and verify a simulated supplier confirmation. |
 
 ## Checks
 
@@ -117,6 +117,7 @@ npm run test:passes
 npm run test:reviews
 npm run test:filing
 npm run test:days
+npm run test:bookings
 ```
 
 </details>

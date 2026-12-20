@@ -15,6 +15,9 @@ export async function settle(q: Q, s: Shop, o: Order, party: Party[], j: Journey
      values ($1,$2,$3,$4,$5,$6,$7,$8) on conflict(booking_id) do nothing`,
     [o.trip_id, o.payer_id, o.service === "flight" ? "flight" : "lodging", o.offer.supplier.name, o.offer.cancel.text, o.offer.total, o.offer.currency, o.id],
   );
+  // Payment belongs in the budget immediately. Flight times only become
+  // itinerary facts after the supplier issues a ticket.
+  if (o.state === "paid") return;
   const text = o.service === "flight" ? await planFlight(q, s, o, party, j) : await moveStay(q, s, o, party);
   await q.query("update booking_orders set applied_at=now(), plan_note=$2 where id=$1", [o.id, text]);
 }

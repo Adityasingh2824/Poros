@@ -37,6 +37,11 @@ export type Offer = {
   state: "simulated";
 };
 export const price = (o: Pick<Offer, "total" | "currency">) => showMoney({ amount: o.total, currency: o.currency });
+export function totalWithCurrency(o: Pick<Offer, "total" | "currency">) {
+  const display = price(o);
+  return display.includes(o.currency) ? display : display + " " + o.currency;
+}
+const dated = (value: string) => dayName(value) + " " + value.slice(0, 4);
 // What an approval covers. A renewed expiry alone changes nothing for the buyer.
 export const offerTerms = ({ expiresAt: _, ...terms }: Offer) => JSON.stringify(terms);
 export function shares(total: number, people: number) {
@@ -49,7 +54,12 @@ class BadOffer extends Error {}
 const need = (ok: unknown, what: string) => {
   if (!ok) throw new BadOffer("Incomplete supplier offer: " + what);
 };
-const date = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v));
+export const bookingDate = (v: unknown): v is string =>
+  typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v)) &&
+  new Date(v).toISOString().slice(0, 10) === v;
+const expiry = (v: string) => typeof v === "string" && bookingDate(v.slice(0, 10)) &&
+  /T\d\d:\d\d.*(Z|[+-]\d\d:\d\d)$/.test(v) && Number.isFinite(Date.parse(v));
+const validSpot = (s: Spot) => s?.id && s.name;
 const cents = (v: string) => {
   need(/^\d{1,7}\.\d\d$/.test(v), "amount");
   return Math.round(Number(v) * 100);
@@ -91,17 +101,19 @@ export type RawStay = {
 };
 const terms = (free: string | null, fee: number | null, currency: string) =>
   free
-    ? "Free cancellation until " + dayName(free) + ". After that, " +
+    ? "Free cancellation until " + dated(free) + ". After that, " +
       (fee === null ? "no refund." : "a " + showMoney({ amount: fee, currency }) + " fee applies.")
     : "No refund if you cancel.";
 export function fromFlight(r: RawFlight): Offer {
   const [go, back] = r.slices;
   need(r.live_mode === false, "only test offers are accepted");
-  need(r.id && r.owner?.name && r.support, "supplier");
-  need(r.slices.length === 2 && date(go.date) && date(back.date) && back.date >= go.date, "dates");
-  need(go.origin.id === back.destination.id && go.destination.id === back.origin.id, "route");
+  need(r.id && r.owner?.code && r.owner.name && r.fare && r.support, "supplier");
+  need(r.slices.length === 2 && bookingDate(go.date) && bookingDate(back.date) && back.date >= go.date, "dates");
+  need(validSpot(go.origin) && validSpot(go.destination) && go.origin.id === back.destination?.id &&
+    go.destination.id === back.origin?.id && Array.isArray(go.via) && go.via.every(Boolean) &&
+    JSON.stringify(go.via.toReversed()) === JSON.stringify(back.via), "route");
   need(Number.isInteger(r.passengers) && r.passengers > 0, "travelers");
-  need(/^[A-Z]{3}$/.test(r.total_currency) && r.expires_at, "currency or expiry");
+  need(/^[A-Z]{3}$/.test(r.total_currency) && expiry(r.expires_at), "currency or expiry");
   const charges: Charge[] = [
     { label: "Fare", amount: cents(r.base_amount), due: "now" },
     { label: "Taxes and airport fees", amount: cents(r.tax_amount), due: "now" },
@@ -110,7 +122,7 @@ export function fromFlight(r: RawFlight): Offer {
   const total = charges.reduce((n, c) => n + c.amount, 0);
   need(total === cents(r.total_amount) && total > 0, "charges don't add up");
   const { refund_before: free, penalty_amount: fee } = r.conditions;
-  need(free === null || date(free), "cancellation terms");
+  need(free === null || bookingDate(free), "cancellation terms");
   const times = (s: RawFlight["slices"][number]) =>
     s.departing_at && s.arriving_at ? { depart: s.departing_at, arrive: s.arriving_at } : null;
   return {
@@ -142,12 +154,16 @@ export function fromFlight(r: RawFlight): Offer {
 }
 export function fromStay(r: RawStay): Offer {
   need(r.test === true, "only test offers are accepted");
-  need(r.block && r.supplier?.name && r.support && r.property?.address, "supplier or property");
-  need(date(r.checkin) && date(r.checkout) && r.checkout > r.checkin, "dates");
+  need(r.block && r.supplier?.id && r.supplier.name && r.support && r.property?.address &&
+    r.property.name && validSpot(r.property.place), "supplier or property");
+  need(bookingDate(r.checkin) && bookingDate(r.checkout) && r.checkout > r.checkin, "dates");
   need(Number.isInteger(r.guests) && r.guests > 0, "travelers");
-  need(/^[A-Z]{3}$/.test(r.currency) && r.expires_at, "currency or expiry");
-  need([r.room_total, ...r.extras.map((e) => e.amount)].every((n) => Number.isInteger(n) && n >= 0) && r.room_total > 0, "amount");
-  need(r.policy && (r.policy.free_until === null || date(r.policy.free_until)), "cancellation terms");
+  need(/^[A-Z]{3}$/.test(r.currency) && expiry(r.expires_at), "currency or expiry");
+  need(Number.isSafeInteger(r.room_total) && r.room_total > 0 && Array.isArray(r.extras) &&
+    r.extras.every((e) => e.name && Number.isSafeInteger(e.amount) && e.amount >= 0 &&
+      typeof e.mandatory === "boolean" && ["booking", "property"].includes(e.payable)), "amount");
+  need(r.policy && (r.policy.free_until === null || bookingDate(r.policy.free_until)) &&
+    (r.policy.fee === null || (Number.isSafeInteger(r.policy.fee) && r.policy.fee >= 0)), "cancellation terms");
   // The advertised price may leave out fees that every guest must pay.
   const charges: Charge[] = [
     { label: "Room, " + daysBetween(r.checkin, r.checkout) + " nights", amount: r.room_total, due: "now" },
@@ -176,8 +192,8 @@ export function fromStay(r: RawStay): Offer {
     expiresAt: r.expires_at,
     cancel: { free: r.policy.free_until, fee: r.policy.fee, text: terms(r.policy.free_until, r.policy.fee, r.currency) },
     support: { seller: r.supplier.name, changes: r.supplier.name, refunds: r.supplier.name, contact: r.support },
-    checkout: r.direct_orders ? "poros" : "supplier",
-    enforcesLimits: r.direct_orders && r.accepts_limits,
+    checkout: r.direct_orders === true && r.accepts_limits === true ? "poros" : "supplier",
+    enforcesLimits: r.direct_orders === true && r.accepts_limits === true,
     holds: false,
     state: "simulated",
   };
@@ -188,6 +204,7 @@ export type Permission = {
   id: string;
   service: Service;
   from: Spot | null;
+  via: string[];
   to: Spot;
   start: string;
   end: string;
@@ -201,19 +218,20 @@ export type Permission = {
 export const permissionText = (p: Permission) =>
   [
     "One " + (p.service === "flight" ? "return flight" : "stay"),
-    (p.from ? p.from.name + " → " : "in ") + p.to.name,
-    dayName(p.start) + " to " + dayName(p.end),
-    "up to " + showMoney(p.max) + " " + p.max.currency + " including taxes and fees",
-    p.freeUntil ? "free cancellation until at least " + dayName(p.freeUntil) : "any cancellation terms",
+    p.from ? [p.from.name, ...p.via, p.to.name].join(" → ") : "in " + p.to.name,
+    p.start + " to " + p.end,
+    "up to " + totalWithCurrency({ total: p.max.amount, currency: p.max.currency }) + " including taxes and fees",
+    p.freeUntil ? "free cancellation until at least " + p.freeUntil : "any cancellation terms",
   ].join(" · ");
 // Every reason a permission doesn't cover an offer. Empty means it does.
 export function limits(p: Permission, o: Offer, share: number, now = new Date()): string[] {
   const why: string[] = [];
   if (p.revoked) why.push("Permission was withdrawn");
   if (p.used) why.push("Permission was already used");
-  if (new Date(p.expiresAt) <= now) why.push("Permission expired");
+  if (!(new Date(p.expiresAt) > now)) why.push("Permission expired");
   if (p.service !== o.service) why.push("Permission is for another service");
-  if (p.to.id !== o.to.id || (p.from?.id ?? null) !== (o.from?.id ?? null)) why.push("Different route");
+  if (p.to.id !== o.to.id || (p.from?.id ?? null) !== (o.from?.id ?? null) ||
+    JSON.stringify(p.via) !== JSON.stringify(o.via)) why.push("Different route");
   if (p.start !== o.start || p.end !== o.end) why.push("Different dates");
   if (p.max.currency !== o.currency) why.push("Different currency");
   else if (share > p.max.amount)
@@ -250,15 +268,15 @@ export type VisaTiming =
 export function visaRisk(o: Pick<Offer, "cancel">, v: VisaTiming): { warn: boolean; text: string } | null {
   if (v.kind === "none") return null;
   const free = o.cancel.free;
-  const ends = free ? "Free cancellation ends " + dayName(free) : "You can’t cancel this for a refund";
+  const ends = free ? "Free cancellation ends " + dated(free) : "You can’t cancel this for a refund";
   if (v.kind === "refused") return { warn: true, text: ends + ". Your recorded visa decision was a refusal." };
   if (v.kind === "unknown")
     return { warn: true, text: ends + ". We have no verified visa decision date for your journey." };
-  const due = dayName(v.by) + (v.filed ? "" : " at the earliest, if you filed today");
+  const due = dated(v.by) + (v.filed ? "" : " at the earliest, if you filed today");
   if (!free) return { warn: true, text: ends + ". Your visa decision is expected " + due + "." };
   return free < v.by
     ? { warn: true, text: ends + ", before your visa decision is expected on " + due + "." }
-    : { warn: false, text: ends + ". Your visa decision is expected " + due + ". Approval is never guaranteed." };
+    : { warn: false, text: "Your visa decision is expected " + due + ". Approval is never guaranteed." };
 }
 
 // ---------------------------------------------------------------- Live access

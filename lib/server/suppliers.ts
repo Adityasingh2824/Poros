@@ -1,6 +1,6 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import zoneData from "../../public/place-zones.json" with { type: "json" };
-import { fromFlight, fromStay, offerTerms, type Offer, type RawFlight, type RawStay, type Service, type Spot } from "../booking.ts";
+import { fromFlight, fromStay, offerTerms, shares, type Offer, type RawFlight, type RawStay, type Service, type Spot } from "../booking.ts";
 import { addDays, daysBetween, instant, localNow, validZone } from "../clock.ts";
 import type { Location } from "../geo.ts";
 import { catalog, localCurrency, toMinor } from "../places.ts";
@@ -35,12 +35,15 @@ export type Message = {
   until?: string;
   refund?: number;
 };
+// The supplier already knows its offer. Only send a fingerprint for comparison.
+export const termsDigest = (o: Offer) => createHash("sha256").update(offerTerms(o)).digest("hex");
 // Everything a supplier receives for a purchase, and nothing else.
 export type SupplierRequest = {
   operation: string;
   order: string;
   digest: string;
   offer: string;
+  terms: string;
   total: number;
   currency: string;
   travelers: { name: string; max: number }[];
@@ -123,7 +126,7 @@ function flights(j: Query, people: number, tweak: (ref: string) => Tweak | undef
   };
   return (
     [
-      ["flex", "Kite Flex", 45500, 9800, 2700, addDays(j.start, -1), "0.00"],
+      ["flex", "Kite Flex", 45500, 9800, 2700, addDays(j.start, -1), null],
       ["basic", "Kite Basic", 38900, 9800, 2700, null, null],
     ] as const
   ).map(([key, fare, base, tax, carrier, free, fee]) => {
@@ -255,9 +258,19 @@ export function testSupplier(
       await q.query("update sandbox_supplier_ops set accepted=false where operation_id=$1", [r.operation]);
       await say(q, supplier, { ...base, kind: why });
     };
+    if (r.rehearsal === "sold_out")
+      await q.query(
+        `insert into sandbox_supplier_offers(trip_id,ref,sold_out) values ($1,$2,true)
+         on conflict(trip_id,ref) do update set sold_out=true`,
+        [query.trip, r.offer],
+      );
     if (!current || r.rehearsal === "sold_out") return refuse("sold_out");
-    if (current.total !== r.total || current.currency !== r.currency) return refuse("price_changed");
-    if (current.enforcesLimits && r.travelers.reduce((n, t) => n + t.max, 0) < current.total) return refuse("over_limit");
+    if (current.total !== r.total || current.currency !== r.currency || termsDigest(current) !== r.terms ||
+        (r.hold && (await held(q, r.order))?.code !== r.hold)) return refuse("price_changed");
+    const split = shares(current.total, current.travelers);
+    if (current.travelers !== r.travelers.length || (kind === "redirect") !== (current.checkout === "supplier") ||
+        (kind !== "redirect" && !current.enforcesLimits) ||
+        r.travelers.some((t, i) => !Number.isSafeInteger(t.max) || t.max < split[i])) return refuse("over_limit");
     const code = { kite: "KT", harborlight: "HB", wayfarer: "WF" }[supplier] + "-" + r.operation.slice(0, 8).toUpperCase();
     const until = kind === "hold" ? new Date(Date.now() + 24 * 3600000) : null;
     await q.query("update sandbox_supplier_ops set code=$2,offer=$3,until=$4 where operation_id=$1", [
@@ -321,13 +334,14 @@ export function testSupplier(
         return messages(q, order);
       }),
     // The supplier's own checkout page. It answers the buyer, not Poros.
-    checkout: (r, query) =>
-      db.tx(async (q) => {
+    checkout: async (r, query) => {
+      const made = await db.tx(async (q) => {
         await record(q, r, query, "redirect");
-        const made = await op(q, r.operation);
-        if (!made.accepted || !made.code) throw new Denied("The price changed or the room sold out. Nothing was booked.");
-        return made.code;
-      }),
+        return op(q, r.operation);
+      });
+      if (!made.accepted || !made.code) throw new Denied("The offer changed or sold out. Nothing was booked. Review the latest offer.");
+      return made.code;
+    },
     change: async (trip, ref, change) => {
       if (change === "reset") {
         await db.query("delete from sandbox_supplier_offers where trip_id=$1 and ref=$2", [trip, ref]);

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  bookingDate,
   limits,
   offerTerms,
   price,
@@ -23,6 +24,7 @@ import {
   rehearsals,
   requireBookings,
   sameTerms,
+  termsDigest,
   testSupplier,
   type Envelope,
   type Query,
@@ -148,6 +150,7 @@ type PermissionRow = {
   service: Service;
   from_id: string | null;
   from_name: string | null;
+  via: string[];
   to_id: string;
   to_name: string;
   start: string;
@@ -174,6 +177,7 @@ export async function permissionsFor(q: Q, trip: string): Promise<Granted[]> {
     organizer: p.organizer_id,
     service: p.service,
     from: p.from_id ? { id: p.from_id, name: p.from_name! } : null,
+    via: p.via,
     to: { id: p.to_id, name: p.to_name },
     start: p.start,
     end: p.end,
@@ -194,17 +198,17 @@ export type Grant = {
   freeUntil: string;
   days: number;
 };
-const isDate = (v: string) => /^\d{4}-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v));
 export async function grantPermission(s: Shop, actor: Actor, trip: string, g: Grant) {
   return withTrip(s, actor, trip, async (q, { me, journey }) => {
     const j = queryOf(trip, journey);
     const to = (await members(q, s, trip)).find((m) => m.key === g.organizer);
     if (!to?.organizer || to.id === me) throw new Denied("Choose another organizer on this trip.");
     if (g.service !== "flight" && g.service !== "stay") throw new Denied("Choose a flight or a place to stay.");
-    if (!isDate(g.start) || !isDate(g.end) || g.end < g.start) throw new Denied("Check the dates.");
+    if (!bookingDate(g.start) || !bookingDate(g.end) || g.end < g.start || (g.service === "stay" && g.start === g.end))
+      throw new Denied("Check the dates.");
     if (!Number.isInteger(g.max) || g.max < 100 || g.max > 100_000_000) throw new Denied("Enter the most you agree to pay.");
     if (!/^[A-Z]{3}$/.test(g.currency)) throw new Denied("Choose a currency.");
-    if (g.freeUntil && (!isDate(g.freeUntil) || g.freeUntil > g.end)) throw new Denied("Check the cancellation date.");
+    if (g.freeUntil && (!bookingDate(g.freeUntil) || g.freeUntil > g.end)) throw new Denied("Check the cancellation date.");
     if (![1, 3, 7].includes(g.days)) throw new Denied("Choose how long this permission lasts.");
     // A new limit takes the place of the old one. Two never apply at once.
     await q.query(
@@ -216,10 +220,11 @@ export async function grantPermission(s: Shop, actor: Actor, trip: string, g: Gr
     const row = await one<{ id: string }>(
       q,
       `insert into booking_permissions(trip_id,account_id,organizer_id,service,from_id,from_name,to_id,to_name,
-         start_date,end_date,max_minor,currency,free_until,expires_at)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,now()+make_interval(days=>$14)) returning id`,
+         start_date,end_date,max_minor,currency,free_until,expires_at,via)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,now()+make_interval(days=>$14),$15) returning id`,
       trip, me, to.id, g.service, flight ? j.from.id : null, flight ? j.from.name : null, j.to.id, j.to.name,
       g.start, g.end, g.max, g.currency, g.freeUntil || null, g.days,
+      JSON.stringify(flight ? j.stops.map((stop) => stop.name) : []),
     );
     await note(q, trip, [me, to.id], actor, "Gave a booking permission", { permission: row!.id, service: g.service });
     return row!.id;
@@ -249,6 +254,8 @@ export function coverFor(o: Order, t: Party, perms: Granted[], organizers: strin
   if (!mine.length || !organizers.includes(o.created_by)) return { ok: false, why: ["No approval yet"] };
   const checked = mine.map((p) => ({ p, why: limits(p, o.offer, t.share_minor, now) }));
   const fit = checked.find((c) => !c.why.length);
+  if (fit && (o.attempt > 1 || o.replaces))
+    return { ok: false, why: ["The traveler must approve this revised offer personally"] };
   if (fit) return { ok: true, authority: "permission", permission: fit.p.id, why: [] };
   return { ok: false, why: checked[0].why };
 }
@@ -280,6 +287,7 @@ async function reprice(q: Q, s: Shop, o: Order, next: Offer) {
   if (price(was) !== price(next)) parts.push(price(was) + " is now " + price(next));
   if (was.start !== next.start || was.end !== next.end) parts.push("the dates moved");
   if (!parts.length) parts.push("the terms changed");
+  o.attempt++;
   o.offer = next;
   o.state = "draft";
   o.reason = "The supplier changed this offer: " + parts.join(" and ") + ". Earlier approvals no longer apply.";
@@ -322,6 +330,7 @@ export async function startBooking(s: Shop, actor: Actor, trip: string, c: Choic
   const seen = await withTrip(s, actor, trip, pick);
   const offer = await supplierFor(s).quote(seen.query, c.ref, seen.people.length);
   if (!offer) throw new Denied("That offer is no longer available. Choose another.");
+  if (!(Date.parse(offer.expiresAt) > Date.now()) || offer.travelers !== seen.people.length) throw changed();
   if (offerToken(s, trip, offer) !== c.token) throw new Denied("That offer changed. Check the new price and terms.");
   return withTrip(s, actor, trip, async (q, a) => {
     const { people, all, query } = await pick(q, a);
@@ -339,7 +348,7 @@ export async function startBooking(s: Shop, actor: Actor, trip: string, c: Choic
         : undefined;
       const party = old ? await partyOf(q, old.id) : [];
       const same = party.length === people.length && party.every((p) => people.some((m) => m.id === p.account_id));
-      if (!old || !involved(old, party).includes(a.me) || !secured(old.state) || old.service !== offer.service || !same)
+      if (!old || !involved(old, party).includes(a.me) || old.state !== "confirmed" || offer.service !== "stay" || !same)
         throw new Denied("That booking can’t be replaced.");
       if (old.offer.ref === offer.ref) throw new Denied("You already booked this one.");
     }
@@ -423,12 +432,18 @@ async function prepare(
       await reopen(q, s, o, "sold_out", "This sold out before you booked. Nothing was bought.");
       return null;
     }
+    if (fresh.supplier.id !== o.supplier || fresh.service !== o.service || fresh.travelers !== party.length ||
+        fresh.checkout !== o.offer.checkout) throw new Denied("The supplier or checkout changed. Close this draft and choose again.");
+    if (o.state === "held" && (!o.hold_until || new Date(o.hold_until) <= new Date())) {
+      await reopen(q, s, o, "draft", "The hold ended. Check the offer and approve again.");
+      return null;
+    }
     if (!sameTerms(fresh, o.offer)) {
       await reprice(q, s, o, fresh);
       await note(q, trip, involved(o, party), null, "The supplier changed an offer before purchase", { booking: id });
       return null;
     }
-    if (new Date(fresh.expiresAt) <= new Date() && o.state !== "held") throw changed();
+    if (!(Date.parse(fresh.expiresAt) > Date.now()) && o.state !== "held") throw changed();
     const people = party.map((p) => p.account_id);
     if (await duplicate(q, trip, o.service, people, [id, o.replaces])) throw busy(o.service);
     const perms = await permissionsFor(q, trip);
@@ -439,7 +454,7 @@ async function prepare(
     const travelers: SupplierRequest["travelers"] = [];
     for (const t of party) {
       const c: Cover = kind === "redirect" ? { ok: t.on_trip, authority: "self", why: [] } : coverFor(o, t, perms, organizers);
-      if (!c.ok) throw new Denied("Nothing was booked. " + t.name + ": " + c.why.join(". ") + ".");
+      if (!c.ok) throw new Denied("Nothing was booked. " + c.why.join(". ") + ".");
       const limit = perms.find((p) => p.id === c.permission)?.max.amount ?? t.share_minor;
       travelers.push({ name: t.name, max: limit });
       if (kind === "hold") continue; // A hold buys nothing, so it uses nothing up.
@@ -459,7 +474,8 @@ async function prepare(
     return {
       query: seen.query,
       request: {
-        operation, order: id, digest: o.token, offer: o.offer.ref, total: o.offer.total, currency: o.offer.currency, travelers,
+        operation, order: id, digest: o.token, offer: o.offer.ref, terms: termsDigest(o.offer),
+        total: o.offer.total, currency: o.offer.currency, travelers,
         ...(o.hold_reference ? { hold: o.hold_reference } : {}),
         rehearsal,
       },
@@ -467,7 +483,7 @@ async function prepare(
   });
 }
 export async function sendBooking(s: Shop, actor: Actor, trip: string, id: string, token: string, kind: "hold" | "book", rehearsal = "normal") {
-  if (!(rehearsal in rehearsals)) throw closed();
+  if (!Object.hasOwn(rehearsals, rehearsal) || (kind !== "hold" && kind !== "book")) throw closed();
   const ready = await prepare(s, actor, trip, id, token, kind, rehearsal as Rehearsal);
   if (ready) await receive(s, id, await ask(() => supplierFor(s)[kind](ready.request, ready.query)));
   return (await one<{ state: BookingState }>(s.db, "select state from booking_orders where id=$1", id))!.state;
@@ -587,7 +603,7 @@ async function ingest(q: Q, s: Shop, o: Order, e: Envelope) {
       if (m.kind === "sold_out") await reopen(q, s, o, "sold_out", "It sold out before the supplier could book it. Nothing was bought.");
       else
         await reopen(q, s, o, "draft", m.kind === "price_changed"
-          ? "The supplier changed the price and booked nothing. Check the new price."
+          ? "The supplier changed the price or terms and booked nothing. Check the latest offer."
           : "The supplier stopped this because it was over a traveler’s limit. Nothing was booked.");
       break;
     case "held":

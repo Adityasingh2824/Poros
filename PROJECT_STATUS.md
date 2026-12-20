@@ -1,10 +1,10 @@
 # Poros project log
 
-Updated 19 December 2026
+Updated 20 December 2026
 
 ## Current status
 
-**Poros has completed the sandbox milestones through Phase 6.** The [public site](https://poros-seven.vercel.app/) offers worldwide trip planning and a free personalized preview. Private accounts, payments, document review and filing remain disabled on the public site. Phases 5 and 6 are local and awaiting review. **Phase 7 is next.**
+**Phase 7 supports local testing with simulated suppliers.** The [public site](https://poros-seven.vercel.app/) offers worldwide trip planning and a free personalized preview. Private accounts, payments, document review, filing and booking remain disabled on the public site.
 
 | Milestone | What works | Where to see it |
 | --- | --- | --- |
@@ -15,6 +15,7 @@ Updated 19 December 2026
 | 4 · Documents and specialist review | Prepare versioned forms, approve each handoff, make corrections and track the included review | [Local walkthrough](docs/phase-4.md) and [review history](docs/previews/reviews/history.json) |
 | 5 · Filing and tracking | Approve an exact version, complete personal steps, reconcile timeouts, book appointments, answer requests and record decisions with a test provider | [Local walkthrough](docs/phase-5.md) and [simulated timeline](docs/previews/filing/timeline.json) |
 | 6 · Day plans and companion | Plan up to 31 days with local times and fixed bookings, edit and undo stops, and ask for help that changes the right trip | [Local walkthrough](docs/phase-6.md) and [one edit, start to finish](docs/previews/days/one-edit.json) |
+| 7 · Flights, stays and group permissions | Compare fictional offers, limit one organizer purchase, approve the total and check provider records | [Local walkthrough and supplier dependencies](docs/phase-7.md) |
 
 ### Latest release
 
@@ -25,12 +26,30 @@ Updated 19 December 2026
 
 ### What to do next
 
-1. **Review Phases 5 and 6 locally.** Neither has been committed or deployed. Start with the [filing](docs/phase-5.md) and [day plan](docs/phase-6.md) walkthroughs. Before releasing Phase 6, decide on [narration rights](docs/phase-6.md#limits-and-open-decisions). Until they are cleared, the public play button is replaced by the written story.
+1. **Review Phases 5 through 7 locally.** Start with the [filing](docs/phase-5.md), [day plan](docs/phase-6.md) and [booking](docs/phase-7.md) walkthroughs. Before releasing Phase 6, decide on [narration rights](docs/phase-6.md#limits-and-open-decisions). Until they are cleared, the public play button is replaced by the written story.
 2. **Collect evidence for one live route.** Every live route is disabled. See [what each one is missing](docs/phase-5.md#missing-evidence-for-each-live-route).
 3. **Resolve production dependencies in parallel.** Set up managed PostgreSQL, private storage, a background worker and verified email delivery. Obtain privacy and retention approval, a vetted scanner, reviewed route permissions and partner credentials. Verify hosted payments and refunds with merchant test access. See [launch decisions and owners](docs/poros-engineering-roadmap.md#launch-decisions).
-4. **Continue the roadmap** with [bookings and group permissions](docs/poros-engineering-roadmap.md#phase-7), [proactive assistance](docs/poros-engineering-roadmap.md#phase-8) and [launch rehearsal](docs/poros-engineering-roadmap.md#phase-9).
+4. **Continue the roadmap** after review with [proactive assistance](docs/poros-engineering-roadmap.md#phase-8) and [launch rehearsal](docs/poros-engineering-roadmap.md#phase-9).
 
 Use the [product brief](docs/poros-agent-plan.md) for intended behavior and the [engineering roadmap](docs/poros-engineering-roadmap.md) for acceptance criteria. The entries below record the state at each milestone. The latest release above supersedes earlier deployment notes.
+
+## Phase 7 — bookings and limited group permissions
+
+**Local fixtures only.** Open a signed-in trip and choose **Open bookings**. The [walkthrough](docs/phase-7.md) lists setup, scenarios and the access still needed. Run `node scripts/db.mjs migrate` against the local development database first. Migration 0008 retires earlier unused flight grants on trips with transit stops.
+
+### Completed
+
+- Trip-specific return flights and stays show all mandatory charges, expiry, restrictions, support contacts and the viewer’s own cancellation risk. Unknown journeys have no inferred visa timing.
+- The server checks the offer, every affected adult’s current approval or one-use grant, and the payer’s separate approval. A changed offer requires fresh consent. The simulated supplier also checks terms and each individual limit.
+- Redirects require personal checkout and independently matched supplier records. A hold, an uncertain request, a payment, a ticket and a confirmed stay have separate states. Status checks never resend a purchase.
+- An issued ticket survives a sold-out hotel. The budget accounts for net pass and travel charges, keeps unconverted currencies separate and offers alternatives. A confirmed change updates private routing and affected draft reviews once. Filed packages stay intact. Prior stays remain payable until their supplier confirms a refund.
+
+### Verification and remaining work
+
+- `npm.cmd test` passed 99 tests. `npm.cmd run typecheck` and `npm.cmd run build` passed. The [focused suite](tests/bookings.test.mjs) covers $580 under $600, $620 at checkout, shifted dates, revocation during checkout, taxes at the property, concurrent purchase attempts, duplicate confirmations, lost replies, privacy and immutable filed records.
+- Local Chrome checks passed for accounts, passes, reviews, filing, days, global routes, visa drafts, the public planner and the visual harness. The [booking browser check](tests/bookings-browser.mjs) uses two signed-in adults, simulated checkout, accessibility scans and desktop and phone views at 1440 and 390 px. Verification used disposable PGlite and storage. No external commitments were made.
+- Initial failures exposed an outdated migration assertion, an overly broad supplier request, disabled test outbox, browser selector issues and a clipped mobile heading. The migration check now includes 0008, the request carries a terms fingerprint, the isolated loopback run enabled the test outbox, and the browser check covers text overflow.
+- **Awaiting access.** Duffel and Booking.com remain candidates. Live search, reprice, checkout links, holds, orders, payments, issuance, confirmation evidence, reconciliation, delegated limits, changes, cancellations and refunds need provider access and approved data and support terms. There is no automatic exchange rate, supplier cancellation action or reporting channel for a filed address change.
 
 ## Phase 6 — day plans and the travel companion
 

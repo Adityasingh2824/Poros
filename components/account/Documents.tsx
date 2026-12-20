@@ -400,6 +400,18 @@ export function Documents({ view: v }: { view: View }) {
         </p>
         <p className="acct-fine">Practice form only. No real service is verified. Approval is never guaranteed.</p>
       </header>
+      {v.state.stay && (
+        <section className="rv-warning">
+          <h2>Check your accommodation</h2>
+          <p>
+            {v.state.stay.address
+              ? `Your booking at ${v.state.stay.label} lists ${v.state.stay.address}.`
+              : `The supplier cancelled your stay at ${v.state.stay.label}.`}{" "}
+            Review the address and any supporting evidence before confirming this draft again.
+            Your answers have not been rewritten.
+          </p>
+        </section>
+      )}
       <div className="rv-layout">
         <div className="rv-stack">
           <FilingLink v={v} />

@@ -19,7 +19,7 @@ import {
   receive, reconcileBooking, revokePermission, sendBooking, startBooking,
 } from "../lib/server/bookings.ts";
 import { bookingsView, simulateBooking, simulateOffer, supplierCheckout, supplierPage } from "../lib/server/booking-view.ts";
-import { sealMessage, testSupplier } from "../lib/server/suppliers.ts";
+import { sealMessage, termsDigest, testSupplier } from "../lib/server/suppliers.ts";
 import { testTrip } from "../lib/visa/fixtures.ts";
 import { setupReview } from "./review-fixture.mjs";
 
@@ -93,9 +93,19 @@ test("normalizes each supplier's record and rejects incomplete or live ones", as
     ],
   };
   assert.equal(fromFlight(raw).total, 1200);
-  for (const bad of [{ live_mode: true }, { total_amount: "11.00" }, { expires_at: "" }, { support: "" }, { total_currency: "$" }])
+  for (const bad of [{ live_mode: true }, { total_amount: "11.00" }, { expires_at: "" }, { expires_at: "invalid" },
+    { support: "" }, { total_currency: "$" }, { conditions: { refund_before: "2027-02-30", penalty_amount: null } }])
     assert.throws(() => fromFlight({ ...raw, ...bad }), /Incomplete/);
   assert.throws(() => fromStay({ test: false }), /Incomplete/);
+  const noLimits = {
+    block: "test", test: true, supplier: house.supplier, property: { ...house, name: house.title, place: house.to },
+    checkin: house.start, checkout: house.end, guests: 1, currency: "USD", room_total: 50000, displayed_total: 50000,
+    extras: [{ name: "Tax", amount: 8000, mandatory: true, payable: "property" }],
+    policy: { free_until: null, fee: null }, direct_orders: true, accepts_limits: false,
+    expires_at: house.expiresAt, support: house.support.contact,
+  };
+  assert.equal(fromStay(noLimits).checkout, "supplier");
+  assert.throws(() => fromStay({ ...noLimits, extras: [{ ...noLimits.extras[0], mandatory: undefined }] }), /Incomplete/);
   assert.deepEqual(shares(100, 3), [34, 33, 33]);
   for (const l of liveSuppliers) assert.ok(l.awaiting.length);
 });
@@ -166,13 +176,85 @@ test("a date change needs new approvals and falls outside the permission", async
   await t.approve(id, "payment");
   await assert.rejects(() => t.send(id), /Different dates/);
   assert.match((await t.get(id)).reason, /the dates moved/);
+  assert.match((await t.get(id, t.ines)).risk.text, /no verified visa decision date/);
+});
+
+test("a new price inside the cap and a return to the original terms cannot replay old approvals", async () => {
+  const t = await setup();
+  await t.grant({ max: 65000 });
+  const id = await t.start("kite-flex", [t.key.ines]);
+  const original = (await t.get(id)).token;
+  await t.approve(id, "payment");
+  await simulateOffer(s, t.lea, t.trip, "kite-flex", "dearer");
+  assert.equal(await t.send(id), "draft");
+  await t.approve(id, "payment");
+  await assert.rejects(() => t.send(id), /personally/);
+  await simulateOffer(s, t.lea, t.trip, "kite-flex", "reset");
+  assert.equal(await t.send(id), "draft");
+  await assert.rejects(() => approveBooking(s, t.lea, t.trip, id, original, "payment"), /changed/);
+  assert.equal(await count("booking_requests where order_id=$1", id), 0);
+});
+
+test("the supplier checks each cap and catches a date change after the final quote", async () => {
+  for (const dates of [false, true]) {
+    const t = await setup();
+    await t.grant();
+    const id = await t.start("kite-flex");
+    await t.approve(id, "payment");
+    const real = testSupplier(db, cfg);
+    const supplier = { ...real, async book(r, query) {
+      if (dates) await real.change(t.trip, r.offer, "dates");
+      else {
+        r.travelers[0].max = 57000;
+        r.travelers[1].max = 61000;
+      }
+      return real.book(r, query);
+    } };
+    assert.equal(await sendBooking({ ...s, supplier }, t.lea, t.trip, id, (await t.get(id)).token, "book"), "draft");
+    assert.equal(await count("sandbox_supplier_ops where order_id=$1 and accepted", id), 0);
+    assert.equal(await count("separate_charges where booking_id=$1", id), 0);
+    assert.equal((await t.get(id)).paymentApproved, false);
+  }
+});
+
+test("a changed supplier checkout cannot charge, and a new attempt needs a fresh code", async () => {
+  const t = await setup();
+  const id = await t.start("wayfarer-loft", [t.key.ines]);
+  const op = await openCheckout(s, t.ines, t.trip, id, (await t.get(id)).token);
+  assert.equal((await t.get(id)).checkout, null);
+  await simulateOffer(s, t.ines, t.trip, "wayfarer-loft", "dates");
+  await assert.rejects(() => supplierCheckout(s, t.ines, op), /changed/);
+  await assert.rejects(() => supplierCheckout(s, t.ines, op), /closed/);
+  assert.equal((await t.get(id)).state, "draft");
+  assert.equal(await count("sandbox_supplier_ops where order_id=$1 and accepted", id), 0);
+});
+
+test("concurrent submits and concurrent lookups keep one purchase and one schedule change", async () => {
+  const t = await setup();
+  const id = await t.start("kite-flex");
+  await t.approve(id, "share", t.ines);
+  await t.approve(id, "payment");
+  const { token } = await t.get(id);
+  const submit = () => sendBooking(s, t.lea, t.trip, id, token, "book", "ticket_later");
+  const attempts = await Promise.allSettled([submit(), submit()]);
+  assert.equal(attempts.filter((a) => a.status === "fulfilled").length, 1);
+  assert.equal((await t.get(id)).state, "paid");
+  assert.equal((await planView(s, t.lea, t.trip)).plan.settings.out, null);
+  assert.equal((await t.view()).budget.booked, 116000);
+  await testSupplier(db, cfg).simulate(id, "ticket");
+  await Promise.all([reconcileBooking(s, id), reconcileBooking(s, id)]);
+  assert.equal((await t.get(id)).state, "ticketed");
+  assert.equal((await planView(s, t.lea, t.trip)).plan.rev, 1);
+  for (const table of ["booking_requests", "sandbox_supplier_ops"])
+    assert.equal(await count(table + " where order_id=$1", id), 1);
+  assert.equal(await count("separate_charges where booking_id=$1", id), 1);
 });
 
 test("every limit is checked: service, route, dates, currency, terms, time", async () => {
   const t = await setup();
   const { offer } = (await t.view(t.lea, [t.key.ines])).flights[0];
   const p = {
-    id: "p", service: "flight", from: offer.from, to: offer.to, start: offer.start, end: offer.end,
+    id: "p", service: "flight", from: offer.from, via: offer.via, to: offer.to, start: offer.start, end: offer.end,
     max: { amount: 60000, currency: "USD" }, freeUntil: null, expiresAt: "2099-01-01T00:00:00Z", revoked: false, used: false,
   };
   assert.deepEqual(limits(p, offer, 58000), []);
@@ -180,6 +262,7 @@ test("every limit is checked: service, route, dates, currency, terms, time", asy
   for (const [over, why] of [
     [{ service: "stay" }, /another service/],
     [{ to: { id: "x", name: "X" } }, /route/],
+    [{ via: ["Lisbon"] }, /route/],
     [{ end: "2027-05-25" }, /dates/],
     [{ max: { amount: 90000, currency: "CAD" } }, /currency/],
     [{ freeUntil: "2027-05-12" }, /stricter/],
@@ -214,6 +297,22 @@ test("a permission withdrawn in another tab blocks the open purchase", async () 
   await t.grant();
   await removeMember(db, t.lea, t.trip, t.ines.accountId);
   await assert.rejects(() => sendBooking(s, t.lea, t.trip, id, token, "book"), /No longer on this trip/);
+});
+
+test("taxes due at the property count, and an active hold cannot outlive the traveler's permission", async () => {
+  const t = await setup();
+  await t.grant({ service: "stay", max: 65000 });
+  const hotel = await t.start("harbor-house", [t.key.ines]);
+  await t.approve(hotel, "payment");
+  await assert.rejects(() => t.send(hotel), /\$688 is over the \$650 limit/);
+  const permission = await t.grant();
+  const flight = await t.start("kite-flex", [t.key.ines]);
+  await t.send(flight, "hold");
+  await t.approve(flight, "payment");
+  await revokePermission(s, t.ines, t.trip, permission);
+  await assert.rejects(() => t.send(flight), /withdrawn/);
+  assert.equal(await count("booking_requests where kind='book' and order_id in ($1,$2)", hotel, flight), 0);
+  assert.equal(await count("separate_charges where trip_id=$1", t.trip), 0);
 });
 
 test("withdrawal between the price check and the purchase still wins", async () => {
@@ -273,7 +372,7 @@ test("an uncertain order is looked up, never sent twice", async () => {
   const old = await one("select id,digest from booking_requests where order_id=$1", never.id);
   const query = { trip: t.trip, from: testTrip.from, stops: testTrip.stops, to: testTrip.to, start: testTrip.start, end: testTrip.end };
   await testSupplier(db, cfg).book(
-    { operation: old.id, order: never.id, digest: old.digest, offer: "harbor-house", total: b.offer.total, currency: "USD", travelers: [{ name: "a", max: 1e6 }, { name: "b", max: 1e6 }], rehearsal: "normal" },
+    { operation: old.id, order: never.id, digest: old.digest, offer: "harbor-house", terms: termsDigest(b.offer), total: b.offer.total, currency: "USD", travelers: [{ name: "a", max: 1e6 }, { name: "b", max: 1e6 }], rehearsal: "normal" },
     query,
   );
   assert.equal(await count("sandbox_supplier_ops where order_id=$1 and accepted", never.id), 0);
@@ -392,6 +491,7 @@ test("a confirmed ticket survives a sold-out hotel", async () => {
   assert.equal(v.budget.left, 420000 - 116000 - v.budget.pass);
   const options = v.alternatives[hotel.id];
   assert.ok(options.length && options.every((o) => o.offer.ref !== "harbor-house"));
+  assert.ok(!v.stays.some((o) => o.offer.ref === "harbor-house"));
   assert.equal(await count("booking_orders where trip_id=$1 and service='stay' and state<>'sold_out'", t.trip), 0);
   const next = await t.start(options[0].offer.ref);
   assert.equal((await t.get(next)).state, "draft");
@@ -448,7 +548,9 @@ test("a hotel change moves the route once and privately flags the draft", async 
   let v = await t.view();
   assert.deepEqual(v.bookings.map((b) => b.state), ["confirmed", "confirmed"]);
   assert.equal(v.budget.booked, v.bookings[0].offer.total + v.bookings[1].offer.total);
-  await simulateBooking(s, t.lea, t.trip, first.id, "cancel");
+  await assert.rejects(() => simulateBooking(s, t.lea, t.trip, first.id, "cancel"), Denied);
+  await testSupplier(db, cfg).simulate(first.id, "cancel");
+  await checkBooking(s, t.lea, t.trip, first.id);
   v = await t.view();
   assert.equal(v.budget.booked, v.bookings[0].offer.total);
   assert.equal((await planView(s, t.ines, t.trip)).personal.stay.label, "Garden Rooms (test)");
@@ -506,7 +608,7 @@ test("specialists and outsiders see no bookings, and suppliers get names only", 
   const two = await u.start("kite-flex", [u.key.lea]);
   await u.approve(two, "payment");
   await sendBooking({ ...s, supplier }, u.lea, u.trip, two, (await u.get(two)).token, "book");
-  assert.deepEqual(Object.keys(sent[0]).sort(), ["currency", "digest", "offer", "operation", "order", "rehearsal", "total", "travelers"]);
+  assert.deepEqual(Object.keys(sent[0]).sort(), ["currency", "digest", "offer", "operation", "order", "rehearsal", "terms", "total", "travelers"]);
   assert.deepEqual(Object.keys(sent[0].travelers[0]), ["name", "max"]);
   assert.doesNotMatch(JSON.stringify(sent), /@|passport|"BR"|Visiting|budget/i);
 });

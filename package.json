@@ -13,6 +13,7 @@
     "test:global": "node tests/global-browser.mjs",
     "test:passes": "node tests/pass-browser.mjs",
     "test:days": "node tests/days-browser.mjs",
+    "test:bookings": "node tests/bookings-browser.mjs",
     "test:filing": "node tests/filing-browser.mjs",
     "test:reviews": "node tests/reviews-browser.mjs",
     "test:visa": "node tests/visa-browser.mjs",

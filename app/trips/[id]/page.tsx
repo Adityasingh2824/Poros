@@ -67,6 +67,16 @@ export default async function Page({ params, searchParams }: PageProps<"/trips/[
         <Link className="btn dark" href={"/trips/" + id + "/pass"}>View preview & pass</Link>
       </section>}
 
+      {trip.you.traveler && !actor.staffRole && s.cfg.bookings === "local" && (
+        <section className="acct-card pass-invite">
+          <div>
+            <h2>Flights & stays</h2>
+            <p>Compare test offers, manage permissions and check your reservations.</p>
+          </div>
+          <Link className="btn dark" href={"/trips/" + id + "/bookings"}>Open bookings</Link>
+        </section>
+      )}
+
       <section className="acct-card next" aria-labelledby="next-title">
         <h2 id="next-title">Your next task</h2>
         {open ? (
