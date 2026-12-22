@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { allowFiling } from "./release.ts";
 import type { FilingState } from "../filing.ts";
 import { asActor, elevate, type Actor, type Q } from "./db.ts";
 import { intake, quarantine, sampleUpload, type EvidenceRow } from "./documents.ts";
@@ -68,6 +69,7 @@ export async function bookAppointment(s: Desk, actor: Actor, id: string, slotId:
   const booking = await withCase(s, actor, id, async (q, c) => {
     const f = await activeFiling(q, id);
     if (!f || f.id !== seen.id || !bookable(f)) throw stale();
+    await allowFiling(q, f);
     const current = (await confirmedAppointment(q, f.id))?.id ?? null;
     if (slotToken(s, f, offered, current) !== token) throw stale();
     if (await one(q, "select 1 from filing_appointments where filing_id=$1 and state='unconfirmed'", f.id))
@@ -153,6 +155,7 @@ export async function sendFollowUp(s: Desk, actor: Actor, id: string, followup: 
   requireFiling(s.cfg);
   const { f, call } = await withCase(s, actor, id, async (q, c) => {
     const { f, u } = await openFollowUp(q, id, followup);
+    await allowFiling(q, f);
     const e = await followUpFile(q, u);
     if (!sendable(e) || replyToken(s, f, u, e) !== token) throw stale();
     const operation = randomUUID();

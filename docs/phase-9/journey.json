@@ -1,0 +1,49 @@
+{
+  "simulation": true,
+  "events": [
+    "Free preview, one simulated group payment, two active passes",
+    "Separate cases, worker pause and resume, sourced conflict",
+    "Two corrections and reassignment, old permissions denied, one included review consumed",
+    "Final consent, scoped suspension, personal step, partner acceptance and one verified test receipt",
+    "Expired organizer permission blocked the order before any supplier request",
+    "Supplier hold, lost reply reconciled, replacement stay and duplicate confirmation with frozen receipt",
+    "Replayed disruption, one schedule change and a private task for each traveler",
+    "Refusal with no refund, separate unfiled route loss and a single simulated USD 58.65 refund",
+    "Phase 8 read-only rollback on restored copy verified the refund, filing reference and adult isolation",
+    "Restored isolated database and private files, rolled back a hold change and reconciled without a second request"
+  ],
+  "setupThroughActivationMs": 489,
+  "verifiedFiles": 4,
+  "pendingRefundSnapshot": {
+    "pending_jobs": 26,
+    "running_jobs": 0,
+    "job_errors": 0,
+    "oldest_due_seconds": 7,
+    "pending_filings": 0,
+    "pending_appointments": 0,
+    "pending_responses": 0,
+    "pending_bookings": 0,
+    "pending_payments": 0,
+    "pending_refunds": 1,
+    "missed_deadlines": 0,
+    "urgent_failures": 0,
+    "open_assignments": 0,
+    "holds": 2
+  },
+  "restored": {
+    "pending_jobs": 24,
+    "running_jobs": 0,
+    "job_errors": 0,
+    "oldest_due_seconds": 7,
+    "pending_filings": 0,
+    "pending_appointments": 0,
+    "pending_responses": 0,
+    "pending_bookings": 0,
+    "pending_payments": 0,
+    "pending_refunds": 0,
+    "missed_deadlines": 0,
+    "urgent_failures": 0,
+    "open_assignments": 0,
+    "holds": 3
+  }
+}

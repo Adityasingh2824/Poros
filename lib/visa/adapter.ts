@@ -1,4 +1,5 @@
 import type { Doc } from "./fixtures.ts";
+import { hosted } from "../server/config.ts";
 import type { Run } from "./case.ts";
 import { baseline, promptFor } from "./extract.ts";
 import { providerSchema, validateProposal, type Proposal } from "./schema.ts";
@@ -6,6 +7,7 @@ import { providerSchema, validateProposal, type Proposal } from "./schema.ts";
 // Server-side only. Reads credentials from the environment and never sends them
 // to the browser. A model is used only when every setting below is present.
 export function modelConfig(env: Record<string, string | undefined> = process.env) {
+  if (hosted(env) || env.POROS_REHEARSAL === "1") return null;
   const provider = env.POROS_MODEL_PROVIDER;
   const key = env.OPENAI_API_KEY;
   const model = env.POROS_MODEL;
@@ -89,9 +91,9 @@ export async function runModel(
       signal: AbortSignal.timeout(60000),
     });
     body = (await res.json()) as ResponsesOutput;
-    if (!res.ok) return fail(["Provider error " + res.status + ": " + (body.error?.message ?? "unknown")]);
-  } catch (e) {
-    return fail(["Request failed: " + (e instanceof Error ? e.message : "unknown")]);
+    if (!res.ok) return fail(["Provider error " + res.status]);
+  } catch {
+    return fail(["Model request failed"]);
   }
   const usage = body.usage ?? {};
   const cost =
@@ -110,7 +112,7 @@ export async function runModel(
     return fail(["The model did not return JSON"], cost);
   }
   const checked = validateProposal(parsed);
-  if (!checked.ok) return fail(checked.errors, cost);
+  if (!checked.ok) return fail(["Model response failed validation"], cost);
   return {
     proposal: checked.value,
     run: {

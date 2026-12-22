@@ -31,6 +31,7 @@ const goto = async () => {
 };
 try {
   const desktop = await browser.newContext(opts);
+  await desktop.clock.setFixedTime(new Date("2027-01-15T12:00:00Z"));
   page = await desktop.newPage();
   configure();
   const requests = [];
@@ -106,8 +107,9 @@ try {
     .click();
   await click("Add traveler", popup);
   await popup.getByRole("button", { name: /Travel dates/ }).click();
-  await popup.getByLabel("Departure").fill("2028-03-10");
-  await popup.getByLabel("Return").fill("2028-03-14");
+  const future = async days => page.evaluate(n => new Date(Date.now() + n * 86400000).toISOString().slice(0,10), days);
+  await popup.getByLabel("Departure").fill(await future(60));
+  await popup.getByLabel("Return").fill(await future(64));
   await click("Save dates", popup);
   await click("Edit budget, interests and pace", popup);
   await popup.getByLabel("Total budget in dollars").fill("2500");
@@ -125,7 +127,7 @@ try {
   await click("Open preparation checklist", popup);
   await page.getByRole("checkbox", { name: /Check passport validity/ }).check();
   await click("Set a preparation reminder");
-  await page.locator("input[type=datetime-local]").fill("2028-02-05T10:30");
+  await page.locator("input[type=datetime-local]").fill((await future(30)) + "T10:30");
   assert.ok(
     (await page.getByText("Add to calendar").getAttribute("href")).includes(
       "VCALENDAR",

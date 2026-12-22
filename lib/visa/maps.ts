@@ -60,7 +60,7 @@ export function fieldMap(
 
 // Separate test destination, available only by explicit choice on the paid Nairobi
 // exercise. Never treat a transit stop as an application or mutate the group route.
-const sideRules: Rule[] = sandboxRules
+export const sideRules: Rule[] = sandboxRules
   .filter((r) => r.id.startsWith("CA-") && r.permissions.preparation)
   .map((r) => ({
     ...r,

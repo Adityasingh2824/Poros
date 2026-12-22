@@ -4,7 +4,7 @@ import { placeId } from "./places.ts";
 // Short local stories. The scripts are original. Each has a published page for
 // background, and none has had an editor's final check.
 // Narration may only play once its voice rights are cleared. The recordings in
-// public/audio use a desktop system voice with no distribution clearance, so
+// tests/narration use a desktop system voice with no distribution clearance, so
 // they play in test mode only. Set rights to "cleared" with evidence, per file.
 export type Story = {
   title: string;

@@ -1,3 +1,4 @@
+import { allowDispatch } from "./release.ts";
 import {
   active,
   permissionText,
@@ -223,6 +224,7 @@ export async function supplierPage(s: Shop, actor: Actor, operation: string) {
 export async function supplierCheckout(s: Shop, actor: Actor, operation: string) {
   const { o, name, query } = await checkoutFor(s, actor, operation);
   if (o.request !== "open" || o.state !== "redirected") throw new Denied("This checkout is closed.");
+  await s.db.tx(q => allowDispatch(q, "booking", o.supplier));
   const request: SupplierRequest = {
     operation, order: o.id, digest: o.token, offer: o.offer.ref, terms: termsDigest(o.offer), total: o.offer.total, currency: o.offer.currency,
     travelers: [{ name, max: o.offer.total }], rehearsal: "normal",

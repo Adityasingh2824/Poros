@@ -34,6 +34,7 @@ import {
 } from "./suppliers.ts";
 import { Denied, lockTripChanges } from "./trips.ts";
 import { watch } from "./watch.ts";
+import { allowDispatch } from "./release.ts";
 
 // Travel bookings. A purchase needs, at the moment it is sent: the current
 // offer, a current yes from every traveler (direct, or a permission that covers
@@ -430,6 +431,7 @@ async function prepare(
   return withOrder(s, actor, trip, id, async (q, o, party, a) => {
     check(o, party);
     if (JSON.stringify(queryOf(trip, a.journey)) !== JSON.stringify(seen.query)) throw changed();
+    await allowDispatch(q, "booking", o.supplier);
     if (!fresh) {
       await reopen(q, s, o, "sold_out", "This sold out before you booked. Nothing was bought.");
       return null;

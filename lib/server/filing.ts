@@ -5,6 +5,7 @@ import { asSystem, type Actor, type Q } from "./db.ts";
 import { fingerprint } from "./offers.ts";
 import { logEvent } from "./log.ts";
 import { enqueue } from "./queue.ts";
+import { allowDispatch, allowFiling } from "./release.ts";
 import { Denied, lockTripChanges } from "./trips.ts";
 import {
   audit,
@@ -186,6 +187,7 @@ export async function approveFiling(
     if (!confirmed) throw new Denied("Confirm that you checked this version.");
     if (!rehearsals.some((v) => v === rehearsal)) throw unavailable();
     const { route } = final.terms;
+    await allowDispatch(q, "filing", route.id, r.coverage.evidence?.id);
     const waits = route.mode === "personal" || route.steps.length > 0;
     const f = (await one<Filing>(
       q,
@@ -227,6 +229,7 @@ export async function completeStep(s: Desk, actor: Actor, id: string, filing: st
   const ready = await withCase(s, actor, id, async (q, c) => {
     const f = await activeFiling(q, id);
     if (!f || f.id !== filing || f.state !== "awaiting_personal" || f.mode === "personal") throw stale();
+    await allowFiling(q, f);
     const done = await q.query(
       `update filing_steps set completed_by=$3,completed_at=now() where filing_id=$1 and step=$2
        and completed_at is null returning step`,
@@ -286,6 +289,7 @@ export async function deliverFiling(s: Desk, id: string) {
   requireFiling(s.cfg);
   const f = await withFiling(s, id, async (q, c, f) => {
     if (f.state !== "queued") return null;
+    await allowFiling(q, f);
     const reason = await refusal(q, s, c, f);
     if (reason) {
       await setState(q, c, f, "cancelled", reason);

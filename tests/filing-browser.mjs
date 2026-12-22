@@ -107,9 +107,11 @@ async function draft(actor, trip, reviewers) {
   return { id, url: base + "/cases/" + id + "/filing", act };
 }
 async function approve(p, response) {
-  await p.getByRole("checkbox").check();
+  const consent = p.getByRole("checkbox");
+  if (!(await consent.isChecked())) await consent.press("Space");
+  assert.ok(await consent.isChecked());
   if (response) await p.getByLabel("Test response").selectOption(response);
-  await button(p, "Approve this version for filing").click();
+  await button(p, "Approve this version for filing").press("Enter");
   await status(p, "Awaiting personal action");
 }
 async function sim(p, name) {

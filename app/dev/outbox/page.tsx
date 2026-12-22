@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Test outbox — Poros", robots: { in
 export default async function Page() {
   await connection();
   const s = server();
-  if (!s || !s.cfg.testMode || process.env.NODE_ENV === "production" && !process.env.POROS_ALLOW_TEST_OUTBOX) notFound();
+  if (!s || !s.cfg.testMode || process.env.NODE_ENV === "production" && process.env.POROS_ALLOW_TEST_OUTBOX !== "1") notFound();
   const rows = await asSystem(s.db, async (q) =>
     (
       await q.query<{ id: string; to_email: string; subject: string; body: string; created_at: string }>(

@@ -1,0 +1,44 @@
+[
+  {
+    "channel": "chrome",
+    "version": "159.0.8154.108",
+    "width": 1440,
+    "height": 900,
+    "openMs": 332,
+    "reduced": true,
+    "permission": "denied",
+    "overflow": 0,
+    "focusInside": true,
+    "loadedMs": 207,
+    "hasLabel": true,
+    "errors": 0
+  },
+  {
+    "channel": "msedge",
+    "version": "159.0.4402.72",
+    "width": 768,
+    "height": 1024,
+    "openMs": 64,
+    "reduced": true,
+    "permission": "denied",
+    "overflow": 0,
+    "focusInside": true,
+    "loadedMs": 138,
+    "hasLabel": true,
+    "errors": 0
+  },
+  {
+    "channel": "chrome",
+    "version": "159.0.8154.108",
+    "width": 390,
+    "height": 844,
+    "openMs": 266,
+    "reduced": true,
+    "permission": "denied",
+    "overflow": 0,
+    "focusInside": true,
+    "loadedMs": 912,
+    "hasLabel": true,
+    "errors": 0
+  }
+]

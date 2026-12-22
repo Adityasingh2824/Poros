@@ -29,13 +29,20 @@ export async function enqueue(
 }
 export async function claim(db: Db, worker: string, leaseSeconds = 60): Promise<Job | null> {
   return db.tx(async (q) => {
+    await q.query("select pg_advisory_xact_lock_shared(90412)");
     const r = await q.query<Job>(
       `update jobs set status = 'running', locked_by = $1, attempts = attempts + 1,
          locked_until = now() + make_interval(secs => $2)
        where id = (
          select id from jobs
-         where (status = 'queued' and run_after <= now())
-            or (status = 'running' and locked_until < now())
+         where ((status = 'queued' and run_after <= now())
+            or (status = 'running' and locked_until < now()))
+         and not exists (select 1 from release_controls h where h.paused and
+           (h.service='queue' or (h.service='alerts' and jobs.kind in ('notify.task','assist.record','assist.reminder'))
+            or (h.service='filing' and jobs.kind='filing.submit' and exists (
+              select 1 from filings f join trip_passes p on p.id=f.pass_id
+              where f.id::text=jobs.refs->>'filing' and h.provider in ('*',f.route_id)
+              and h.route in ('*',p.agreement->'evidence'->>'id')))))
          order by id for update skip locked limit 1)
        returning id::text, kind, refs, dedupe_key, attempts, max_attempts`,
       [worker, leaseSeconds],

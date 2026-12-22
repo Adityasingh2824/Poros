@@ -4,7 +4,7 @@ Updated 22 December 2026
 
 ## Current status
 
-**Phase 8 supports local testing of proactive assistance.** The [public site](https://poros-seven.vercel.app/) offers worldwide trip planning and a free personalized preview. Private accounts, notifications, payments, document review, filing and booking remain disabled on the public site.
+**Phase 9 rehearsal complete. Hold customer launch.** Worldwide discovery and the fictional preview remain available. All 364 route and service decisions are held. The [release report](docs/phase-9.md) records evidence, gaps, recovery instructions and commands. This branch is for isolated preview review only. No production promotion or live commitments.
 
 | Milestone | What works | Where to see it |
 | --- | --- | --- |
@@ -17,6 +17,14 @@ Updated 22 December 2026
 | 6 · Day plans and companion | Plan up to 31 days with local times and fixed bookings, edit and undo stops, and ask for help that changes the right trip | [Local walkthrough](docs/phase-6.md) and [one edit, start to finish](docs/previews/days/one-edit.json) |
 | 7 · Flights, stays and group permissions | Compare fictional offers, limit one organizer purchase, approve the total and check provider records | [Local walkthrough and supplier dependencies](docs/phase-7.md) |
 | 8 · Proactive assistance | Follow a change in a private inbox, restore a flexible plan, set local alert preferences and track missed reviews | [Walkthrough and dependencies](docs/phase-8.md), [desktop](docs/previews/inbox/inbox-1440.png) and [phone](docs/previews/inbox/inbox-390.png) |
+| 9 · Launch rehearsal | Test the two-adult journey, selective holds, restored records, browser access and form safety | [Decision and reproduction](docs/phase-9.md), [route inventory](docs/phase-9/routes.csv) and [model evidence](docs/phase-9/evaluations.json) |
+
+### Phase 9 verification · 22 December 2026
+
+- Added hosted environment restrictions, restricted demo recordings, reference-only failure logging, migration 0011, operator holds, aggregate status and repeatable evidence checks. The [simulated journey](docs/phase-9/journey.json) produced one filing operation, one schedule change, one weather task per adult and one refund on the separate unfiled case. A restored copy preserved four files, access boundaries, the receipt and refund under Phase 8 read checks.
+- Passed 111 tests, typecheck, build, the built preview isolation check, 11 existing Chrome browser suites, Edge global, route, sound and fallback checks, plus the [three viewport checks](docs/phase-9/ui.json). An old test assumed demo recordings were public. Corrected it and reran the suite. Physical devices and screen-reader speech remain untested.
+- **Failed release gates.** Seven synthetic cases produced eight rejected raw model entries across four scripts. The scripted reader missed three fields. Keep both workflows on hold. There are no verified live routes, commercial narration rights, approved provider connections or real delivery results.
+- Follow the [PowerShell walkthrough](docs/phase-9.md#reproduce-on-windows) for a disposable stack. Use `npm.cmd run test:release` for focused tests and `node scripts/operations.mjs status` for aggregate counts. `npm.cmd run eval:release` returned 1. Named on-call coverage, privacy and retention approvals, independent recovery targets, provider and merchant agreements, current official route reviews and real device checks remain open.
 
 ### Deployment
 

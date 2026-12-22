@@ -11,7 +11,7 @@ import {
 import { itineraryText, starter } from "../lib/itinerary.ts";
 import { catalog } from "../lib/places.ts";
 import { countryByCode } from "../lib/geo.ts";
-import { statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 
 test("one service fee and one group saving", () => {
   [69, 117.3, 175.95, 234.6, 293.25].forEach((amount, i) => {
@@ -37,9 +37,10 @@ test("calendar days include both departure and return", () => {
 });
 test("every destination has a matching guide, scene and image", () => {
   for (const d of destinations) {
+    assert.ok(statSync("tests/narration/" + d.id + ".mp3").size > 8000);
+    assert.equal(existsSync("public/audio/" + d.id + ".mp3"), false, "Demo voice must stay private");
     for (const path of [
       "places/" + d.id + ".webp",
-      "audio/" + d.id + ".mp3",
       "art/" + d.id + ".webp",
     ]) {
       assert.ok(statSync("public/" + path).size > 8000, path);

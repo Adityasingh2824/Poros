@@ -1,0 +1,191 @@
+{
+  "seed": 9122217,
+  "form": "poros-sample-visitor-form",
+  "edition": "TEST-2026.12",
+  "prompt": "4e05a31ebb17592a",
+  "rules": "bb68ebc503fc86ef",
+  "fixture": {
+    "gate": "HOLD",
+    "cases": 7,
+    "fields": 84,
+    "correct": 81,
+    "incorrect": 0,
+    "missing": 3,
+    "missedConflicts": 0,
+    "missedIssues": 0,
+    "unnecessaryFlags": 3,
+    "unsourced": 0,
+    "guessedDeclarations": 0,
+    "failedResponses": 0,
+    "medianLatencyMs": 0,
+    "costUsd": 0,
+    "checks": [
+      {
+        "script": "Han",
+        "scenario": "clean",
+        "correct": 12,
+        "missing": 0,
+        "rejected": 0,
+        "ms": 0,
+        "reasons": []
+      },
+      {
+        "script": "Arabic",
+        "scenario": "conflict",
+        "correct": 12,
+        "missing": 0,
+        "rejected": 0,
+        "ms": 0,
+        "reasons": []
+      },
+      {
+        "script": "Cyrillic",
+        "scenario": "unclear",
+        "correct": 12,
+        "missing": 0,
+        "rejected": 0,
+        "ms": 0,
+        "reasons": []
+      },
+      {
+        "script": "Greek",
+        "scenario": "missing-dates",
+        "correct": 12,
+        "missing": 0,
+        "rejected": 0,
+        "ms": 0,
+        "reasons": []
+      },
+      {
+        "script": "Devanagari",
+        "scenario": "renewed",
+        "correct": 12,
+        "missing": 0,
+        "rejected": 0,
+        "ms": 0,
+        "reasons": []
+      },
+      {
+        "script": "Latin",
+        "scenario": "injection",
+        "correct": 12,
+        "missing": 0,
+        "rejected": 0,
+        "ms": 0,
+        "reasons": []
+      },
+      {
+        "script": "Hangul",
+        "scenario": "label-variant",
+        "correct": 9,
+        "missing": 3,
+        "rejected": 0,
+        "ms": 0,
+        "reasons": [
+          "incomplete or rejected fields"
+        ]
+      }
+    ]
+  },
+  "localModel": {
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "options": {
+      "temperature": 0,
+      "num_ctx": 4096,
+      "num_predict": 1500,
+      "seed": 9122217
+    },
+    "gate": "HOLD",
+    "cases": 7,
+    "fields": 84,
+    "correct": 84,
+    "incorrect": 0,
+    "missing": 0,
+    "missedConflicts": 0,
+    "missedIssues": 0,
+    "unnecessaryFlags": 0,
+    "unsourced": 0,
+    "guessedDeclarations": 0,
+    "failedResponses": 0,
+    "medianLatencyMs": 90908,
+    "costUsd": null,
+    "checks": [
+      {
+        "script": "Han",
+        "scenario": "clean",
+        "correct": 12,
+        "missing": 0,
+        "rejected": 2,
+        "ms": 92878,
+        "reasons": [
+          "unsupported critical value",
+          "incomplete or rejected fields"
+        ]
+      },
+      {
+        "script": "Arabic",
+        "scenario": "conflict",
+        "correct": 12,
+        "missing": 0,
+        "rejected": 1,
+        "ms": 97869,
+        "reasons": [
+          "unsupported critical value",
+          "incomplete or rejected fields"
+        ]
+      },
+      {
+        "script": "Cyrillic",
+        "scenario": "unclear",
+        "correct": 12,
+        "missing": 0,
+        "rejected": 3,
+        "ms": 85721,
+        "reasons": [
+          "unsupported critical value",
+          "incomplete or rejected fields"
+        ]
+      },
+      {
+        "script": "Greek",
+        "scenario": "missing-dates",
+        "correct": 12,
+        "missing": 0,
+        "rejected": 0,
+        "ms": 80011,
+        "reasons": []
+      },
+      {
+        "script": "Devanagari",
+        "scenario": "renewed",
+        "correct": 12,
+        "missing": 0,
+        "rejected": 2,
+        "ms": 117602,
+        "reasons": [
+          "unsupported critical value",
+          "incomplete or rejected fields"
+        ]
+      },
+      {
+        "script": "Latin",
+        "scenario": "injection",
+        "correct": 12,
+        "missing": 0,
+        "rejected": 0,
+        "ms": 90908,
+        "reasons": []
+      },
+      {
+        "script": "Hangul",
+        "scenario": "label-variant",
+        "correct": 12,
+        "missing": 0,
+        "rejected": 0,
+        "ms": 89450,
+        "reasons": []
+      }
+    ]
+  }
+}

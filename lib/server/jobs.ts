@@ -253,7 +253,7 @@ export async function runOnce(ctx: WorkerCtx, worker: string, leaseSeconds = 60)
     const owned = await complete(ctx.db, job, worker);
     logEvent("job.done", { job: job.id, kind: job.kind, attempt: job.attempts, ms: Date.now() - t, reason: result, status: owned ? "done" : "lease lost" });
   } catch (e) {
-    const reason = job.kind.startsWith("assist.") ? "Check assistance processing" : job.kind.startsWith("document.") ? "Check private file processing" : job.kind.startsWith("filing.") ? "Check the test filing provider" : job.kind.startsWith("booking.") ? "Check the test supplier" : job.kind.startsWith("pass.") ? "Check test provider reconciliation" : e instanceof Error ? e.message : "error";
+    const reason = job.kind.startsWith("assist.") ? "Check assistance processing" : job.kind.startsWith("document.") ? "Check private file processing" : job.kind.startsWith("filing.") ? "Check the test filing provider" : job.kind.startsWith("booking.") ? "Check the test supplier" : job.kind.startsWith("pass.") ? "Check test provider reconciliation" : "Check worker processing";
     const dead = await fail(ctx.db, job, worker, reason);
     logEvent("job.failed", { job: job.id, kind: job.kind, attempt: job.attempts, ms: Date.now() - t, status: dead ? "dead" : "retry", reason });
   }

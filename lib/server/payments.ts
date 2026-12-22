@@ -1,4 +1,5 @@
 import { asActor, asSystem, type Actor, type Q } from "./db.ts";
+import { allowDispatch } from "./release.ts";
 import { Denied } from "./trips.ts";
 import { enqueue } from "./queue.ts";
 import { allocations, authorize, currentOrder, history, journeyFor, quote, type Commerce } from "./offers.ts";
@@ -48,6 +49,7 @@ export async function checkout(s: Commerce, actor: Actor, trip: string, token: s
     const { organizer, journey } = await authorize(q, actor, trip);
     requireProvider(s.cfg, s.cfg.checkout);
     if (!organizer) throw new Denied("Only an organizer can pay for the group.");
+    await allowDispatch(q, "checkout", s.cfg.checkout);
     const previous = await currentOrder(q, trip);
     if (previous) {
       if (previous.payer_id !== actor.accountId || previous.fingerprint !== token)
@@ -173,6 +175,7 @@ export async function reconcilePayment(s: Commerce, id: string) {
       const current = await quote(q, s.cfg, order.trip_id, await journeyFor(q, order.trip_id));
       return current.token !== order.fingerprint;
     }));
+  if (!order.session_id) await s.db.tx(q => allowDispatch(q, "checkout", order.provider));
   const session = await hostedSession(s.cfg, order, count, stale);
   return asSystem(s.db, async (q) => {
     const update = await q.query(
@@ -212,6 +215,7 @@ export async function localCheckout(s: Commerce, actor: Actor, id: string, resul
     const fresh = (await quote(q, s.cfg, row.trip_id, journey)).token === order.fingerprint;
     if (!prior && order.status === "pending" && result) {
       if (result === "paid" && !fresh) throw new Denied(changed);
+      if (result === "paid") await allowDispatch(q, "checkout", "local");
       await issueLocal(q, s.cfg, {
         event: "local:" + id,
         order: id,
