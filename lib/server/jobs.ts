@@ -10,6 +10,7 @@ import { processDocument, sweepDocuments } from "./document-jobs.ts";
 import { erase } from "./documents.ts";
 import { deliverFiling, reconcileFiling } from "./filing.ts";
 import { reconcileBooking } from "./bookings.ts";
+import { handleAssistance } from "./assistance.ts";
 
 export type WorkerCtx = Ctx & { appUrl: string; testMode: boolean; cfg?: Config; now?: () => string };
 type Result = string;
@@ -66,11 +67,15 @@ async function notify(ctx: WorkerCtx, job: Job): Promise<Result> {
     if (!(await owner(q, id, String(job.refs.account)))) return "skipped: not the owner";
     const row = (
       await q.query<{ email: string; status: string }>(
-        "select a.email, c.status from cases c join accounts a on a.id = c.account_id where c.id = $1",
+        `select a.email,c.status from cases c join accounts a on a.id=c.account_id
+         join memberships m on m.trip_id=c.trip_id and m.account_id=a.id
+         join alert_preferences p on p.account_id=a.id where c.id=$1 and p.email and p.verified_email=lower(a.email)
+         and m.traveler and m.removed_at is null and not exists(select 1 from deletion_requests d where d.account_id=a.id)
+         for share of p,m`,
         [id],
       )
     ).rows[0];
-    if (row.status === "final-review") return "skipped: nothing to do";
+    if (!row || row.status === "final-review") return "skipped: nothing to do";
     if (!ctx.testMode) return "skipped: no delivery provider configured";
     // The message says only that a task is waiting; details stay behind sign-in.
     await q.query("insert into outbox (to_email, subject, body) values ($1, $2, $3)", [
@@ -166,6 +171,8 @@ async function deleteAccount(ctx: WorkerCtx, job: Job): Promise<Result> {
     await q.query("delete from memberships where account_id = $1", [account]);
     await q.query("delete from verified_identities where account_id = $1", [account]);
     await q.query("delete from profiles where account_id = $1", [account]);
+    await q.query("delete from alert_preferences where account_id = $1", [account]);
+    await q.query("update watch_events set requested_by=null where requested_by=$1", [account]);
     await q.query("delete from sessions where account_id = $1", [account]);
     const email = (await q.query<{ email: string }>("select email from accounts where id = $1", [account])).rows[0]?.email;
     if (email) await q.query("delete from login_links where email = $1", [email.toLowerCase()]);
@@ -190,6 +197,11 @@ async function sweep(ctx: WorkerCtx): Promise<Result> {
   });
 }
 const handlers: Record<string, (ctx: WorkerCtx, job: Job) => Promise<Result>> = {
+  "assist.sync": handleAssistance,
+  "assist.inspect": handleAssistance,
+  "assist.record": handleAssistance,
+  "assist.reminder": handleAssistance,
+  "assist.deadline": handleAssistance,
   "document.scan": async (ctx, job) => {
     if (!ctx.cfg || !ctx.testMode) throw new Error("Sandbox disabled");
     return processDocument({ ...ctx, cfg:ctx.cfg }, String(job.refs.case), String(job.refs.evidence));
@@ -241,7 +253,7 @@ export async function runOnce(ctx: WorkerCtx, worker: string, leaseSeconds = 60)
     const owned = await complete(ctx.db, job, worker);
     logEvent("job.done", { job: job.id, kind: job.kind, attempt: job.attempts, ms: Date.now() - t, reason: result, status: owned ? "done" : "lease lost" });
   } catch (e) {
-    const reason = job.kind.startsWith("document.") ? "Check private file processing" : job.kind.startsWith("filing.") ? "Check the test filing provider" : job.kind.startsWith("booking.") ? "Check the test supplier" : job.kind.startsWith("pass.") ? "Check test provider reconciliation" : e instanceof Error ? e.message : "error";
+    const reason = job.kind.startsWith("assist.") ? "Check assistance processing" : job.kind.startsWith("document.") ? "Check private file processing" : job.kind.startsWith("filing.") ? "Check the test filing provider" : job.kind.startsWith("booking.") ? "Check the test supplier" : job.kind.startsWith("pass.") ? "Check test provider reconciliation" : e instanceof Error ? e.message : "error";
     const dead = await fail(ctx.db, job, worker, reason);
     logEvent("job.failed", { job: job.id, kind: job.kind, attempt: job.attempts, ms: Date.now() - t, status: dead ? "dead" : "retry", reason });
   }

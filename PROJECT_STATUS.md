@@ -1,10 +1,10 @@
 # Poros project log
 
-Updated 20 December 2026
+Updated 22 December 2026
 
 ## Current status
 
-**Phase 7 supports local testing with simulated suppliers.** The [public site](https://poros-seven.vercel.app/) offers worldwide trip planning and a free personalized preview. Private accounts, payments, document review, filing and booking remain disabled on the public site.
+**Phase 8 supports local testing of proactive assistance.** The [public site](https://poros-seven.vercel.app/) offers worldwide trip planning and a free personalized preview. Private accounts, notifications, payments, document review, filing and booking remain disabled on the public site.
 
 | Milestone | What works | Where to see it |
 | --- | --- | --- |
@@ -16,8 +16,13 @@ Updated 20 December 2026
 | 5 · Filing and tracking | Approve an exact version, complete personal steps, reconcile timeouts, book appointments, answer requests and record decisions with a test provider | [Local walkthrough](docs/phase-5.md) and [simulated timeline](docs/previews/filing/timeline.json) |
 | 6 · Day plans and companion | Plan up to 31 days with local times and fixed bookings, edit and undo stops, and ask for help that changes the right trip | [Local walkthrough](docs/phase-6.md) and [one edit, start to finish](docs/previews/days/one-edit.json) |
 | 7 · Flights, stays and group permissions | Compare fictional offers, limit one organizer purchase, approve the total and check provider records | [Local walkthrough and supplier dependencies](docs/phase-7.md) |
+| 8 · Proactive assistance | Follow a change in a private inbox, restore a flexible plan, set local alert preferences and track missed reviews | [Walkthrough and dependencies](docs/phase-8.md), [desktop](docs/previews/inbox/inbox-1440.png) and [phone](docs/previews/inbox/inbox-390.png) |
 
-### Latest release
+### Deployment
+
+The Vercel project `aditya-singhs-projects-b64c1d72/poros` builds [main](https://github.com/Adityasingh2824/Poros/tree/main). The web build alone does not run the persistent worker. The private workflow below requires the local test stack.
+
+### Earlier release verification · Phases 3 and 4
 
 [Pull request #2](https://github.com/Adityasingh2824/Poros/pull/2) merged [the Phase 3 and 4 changes](https://github.com/Adityasingh2824/Poros/commit/2d8c10428477b380bf01ccad233a9b02bb444a7f) into [main at c88cd12](https://github.com/Adityasingh2824/Poros/commit/c88cd1299532a50b35a583fdc4387bb19ad6312f). Vercel marked the [production deployment](https://poros-74obeqnnh-aditya-singhs-projects-b64c1d72.vercel.app) ready. The deployed source matched the tested branch.
 
@@ -26,12 +31,27 @@ Updated 20 December 2026
 
 ### What to do next
 
-1. **Review Phases 5 through 7 locally.** Start with the [filing](docs/phase-5.md), [day plan](docs/phase-6.md) and [booking](docs/phase-7.md) walkthroughs. Before releasing Phase 6, decide on [narration rights](docs/phase-6.md#limits-and-open-decisions). Until they are cleared, the public play button is replaced by the written story.
+1. **Review Phases 5 through 8 locally.** Start with [filing](docs/phase-5.md), [day plans](docs/phase-6.md), [bookings](docs/phase-7.md) and [private alerts](docs/phase-8.md). Before releasing Phase 6, decide on [narration rights](docs/phase-6.md#limits-and-open-decisions). Until they are cleared, the public play button is replaced by the written story.
 2. **Collect evidence for one live route.** Every live route is disabled. See [what each one is missing](docs/phase-5.md#missing-evidence-for-each-live-route).
 3. **Resolve production dependencies in parallel.** Set up managed PostgreSQL, private storage, a background worker and verified email delivery. Obtain privacy and retention approval, a vetted scanner, reviewed route permissions and partner credentials. Verify hosted payments and refunds with merchant test access. See [launch decisions and owners](docs/poros-engineering-roadmap.md#launch-decisions).
-4. **Continue the roadmap** after review with [proactive assistance](docs/poros-engineering-roadmap.md#phase-8) and [launch rehearsal](docs/poros-engineering-roadmap.md#phase-9).
+4. **Review the open decisions** before [launch rehearsal](docs/poros-engineering-roadmap.md#phase-9).
 
-Use the [product brief](docs/poros-agent-plan.md) for intended behavior and the [engineering roadmap](docs/poros-engineering-roadmap.md) for acceptance criteria. The entries below record the state at each milestone. The latest release above supersedes earlier deployment notes.
+Use the [product brief](docs/poros-agent-plan.md) for intended behavior and the [engineering roadmap](docs/poros-engineering-roadmap.md) for acceptance criteria. The entries below record the state at each milestone.
+
+## Phase 8 — proactive assistance and notifications
+
+**Integrated locally.** The persistent worker uses saved trips, memberships, document reviews, filing follow-ups, itinerary revisions and supplier records. Migrations 0009 and 0010 add event references, private tasks, history, preferences and test receipts. Rechecks run before reminders and plan edits. The traveler sees responsibility, local time, next action and a separate history for delivery, acknowledgment, approval and resolution. Coordinators see urgent failures, missing reviewers and overdue tasks.
+
+**Simulated channels.** Rain is a synthetic bulletin. Email goes to the local test outbox only. Urgent WhatsApp uses separate consent and a fixed test template recorded against the task owner's synthetic endpoint. No real messages, purchases, filings or cancellations were made. See the [local instructions](docs/phase-8.md).
+
+### Results
+
+- `npm.cmd test` passed 107 checks. `npm.cmd run typecheck` and `npm.cmd run build` passed. The [assistance suite](tests/assistance.test.mjs) replayed one weather event across a worker lease recovery. One 09:00 walk moved to 15:00, the 11:00 museum ticket stayed fixed and one inbox task recorded the change. Undo preserved later edits and prevented a repeat on the same evidence.
+- A replacement just before a reminder advanced the same issue to **Waiting for your approval**. No upload reminder followed. The only recipient of that review's test mail was its owner. Another adult could neither open nor approve it. The suite also covered a bounce, withdrawal, quiet hours, a zone change, lost membership, reviewer absence and a missed deadline. Booking and filing tests check recipient isolation and replacement approvals.
+- All local Chrome scripts passed — `test:inbox`, `test:accounts`, `test:passes`, `test:reviews`, `test:filing`, `test:days`, `test:bookings`, `test:global`, `test:browser`, `test:visa` and `test:visual`. The inbox check closed the traveler's tab while the worker processed the signal. The 1440 px and 390 px captures passed accessibility and width checks and were reviewed visually. The visa workflow ran without a model.
+- Windows denied both default PGlite ports. Verification used a disposable database on loopback port 25439 and isolated storage. The temporary server now accepts `POROS_TEMP_DB_PORT`, also tested with fresh migrations at 25440. The reminder logic was corrected to respect **Keep private**.
+
+**Remaining work.** Confirm operating hours, urgency thresholds, retention, weather sources and reviewer response targets. Live alerts require managed infrastructure, authorized providers, verified email and phone ownership, authenticated delivery callbacks and approved WhatsApp templates. The [integration boundary](docs/phase-8.md#integration-boundary) lists these dependencies. No new live visa capabilities are enabled.
 
 ## Phase 7 — bookings and limited group permissions
 

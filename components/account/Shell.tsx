@@ -39,6 +39,7 @@ export function Shell({
           {actor ? (
             <>
               {actor.staffRole ? <Link href="/staff">Work queue</Link> : <Link href="/trips">My trips</Link>}
+              {testMode && !actor.staffRole && <Link href="/inbox">Inbox</Link>}
               <Link href="/account">Account</Link>
               <form action={signOutAction}>
                 <button className="acct-link">Sign out</button>

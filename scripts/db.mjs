@@ -20,7 +20,11 @@ function loadEnv() {
   }
 }
 const ephemeral = cmd === "serve" && process.argv.includes("--temporary");
-const port = ephemeral ? 54339 : 54329;
+// Windows can reserve the default port. Keep the disposable test server
+// separate from the persistent development database even with an override.
+const port = ephemeral ? Number(process.env.POROS_TEMP_DB_PORT ?? 54339) : 54329;
+if (!Number.isInteger(port) || port < 1024 || port > 65535 || (ephemeral && port === 54329))
+  throw new Error("Choose an unused test port between 1024 and 65535, excluding 54329.");
 
 // Status byte of the last ReadyForQuery ('Z') message in a backend response:
 // I = idle, T = in transaction, E = failed transaction. Null if none.

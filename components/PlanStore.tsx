@@ -180,14 +180,14 @@ export function LocalPlan({ children }: { children: ReactNode }) {
 type Initial = { plan: Itinerary; trip: Trip; personal: Personal; journal: Record<number, Entry>; sandbox: boolean };
 // The signed-in trip. Every change goes to the server, which applies it again
 // with its own rules and keeps the result.
-export function SavedPlan({ id, initial, children }: { id: string; initial: Initial; children: ReactNode }) {
+export function SavedPlan({ id, initial, initialDay, children }: { id: string; initial: Initial; initialDay?: number; children: ReactNode }) {
   const [plan, setPlan] = useState(initial.plan);
   const [personal, setNeeds] = useState(initial.personal);
   const [journal, setJournal] = useState(initial.journal);
   const [status, setStatus] = useState<Store["status"]>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<{ op: Op; rev: number } | null>(null);
-  const [chosen, setDay] = useState<number | null>(null);
+  const [chosen, setDay] = useState<number | null>(initialDay ?? null);
   const [start, setStart] = useState<Start>(null);
   const timers = useRef(new Map<number, number>());
   const sending = useRef(false);

@@ -1,0 +1,57 @@
+.inbox-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 32%);
+  gap: 24px;
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.inbox-layout .acct-list,
+.inbox-layout form,
+.inbox-layout label {
+  min-width: 0;
+}
+.inbox-layout .inbox-task {
+  gap: 16px;
+}
+.inbox-task h2 + p {
+  white-space: pre-line;
+}
+.inbox-task a.btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.inbox-task .btn.secondary {
+  border: 1px solid #8aa4b6;
+}
+.inbox-meta {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f3f7fb;
+}
+.inbox-layout summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #155a9c;
+}
+.inbox-layout ol {
+  padding-left: 22px;
+  line-height: 1.65;
+  margin-top: 8px;
+}
+.inbox-layout .acct-form input {
+  box-sizing: border-box;
+}
+.inbox-jump {
+  display: none;
+}
+@media (max-width: 780px) {
+  .inbox-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .inbox-jump {
+    display: inline-block;
+    margin-top: 10px;
+  }
+}

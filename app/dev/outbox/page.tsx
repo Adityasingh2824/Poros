@@ -25,7 +25,7 @@ export default async function Page() {
     <Shell actor={actor} testMode>
       <h1>Local test outbox</h1>
       <p className="muted">
-        Messages that would be emailed. Only available in test mode on a local machine. Links are single-use.
+        Simulated email on this machine. Sign-in links are single-use. Alert links require the recipient’s account.
       </p>
       <ol className="acct-list" aria-label="Messages, newest first">
         {rows.map((m) => {

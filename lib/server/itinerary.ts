@@ -7,6 +7,8 @@ import {
 } from "../itinerary.ts";
 import type { Trip } from "../travel.ts";
 import type { Money } from "../places.ts";
+import { watch } from "./watch.ts";
+import { remember, type Task } from "./inbox-store.ts";
 
 // The signed-in day plan. Everyone traveling shares one plan. Stays, needs,
 // notes and spending are read and written for the signed-in traveler only.
@@ -87,6 +89,19 @@ export async function changePlan(s: Ctx, actor: Actor, id: string, rev: unknown,
     const r: Outcome = apply(current, op, { trip, sandbox: s.cfg.testMode, personal, now: new Date().toISOString() });
     if ("error" in r) return r;
     if (!r.repeat) {
+      const rejected = op.type === "undo" && (await q.query(
+        "update watch_events set outcome='rejected' where trip_id=$1 and change_id=$2 and outcome='applied' returning id",
+        [id,op.change],
+      )).rows[0];
+      if (rejected) {
+        const restored = await q.query<Task>(
+          `update inbox_tasks set stage='restored',title='Earlier plan restored',responsible='You',
+           detail='The rain adjustment was undone. This forecast will not move the stop again.',
+           due_at=null,version=version+1,updated_at=now(),resolved_at=now(),acknowledged_at=null where event_id=$1 returning *`,
+          [rejected.id],
+        );
+        for (const task of restored.rows) await remember(q,task,task.title);
+      } else if (s.cfg.testMode) await watch(q,"itinerary",id,id,r.plan.rev,{by:actor.accountId});
       await q.query(
         `insert into itineraries (trip_id, rev, plan) values ($1,$2,$3)
          on conflict (trip_id) do update set rev=$2, plan=$3, updated_at=now()`,

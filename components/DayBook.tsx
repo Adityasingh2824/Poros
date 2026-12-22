@@ -465,7 +465,7 @@ export function Changes({ limit = 3 }: { limit?: number }) {
           <li key={c.id}>
             <span>{c.text}</span>
             <button className="link" disabled={busy} onClick={() => act({ type: "undo", change: c.id })}>
-              <Undo2 size={15} /> Undo<span className="sr-only"> {c.text}</span>
+              <Undo2 size={15} /> {c.id.startsWith("rain-") ? "Undo changes" : "Undo"}<span className="sr-only"> {c.text}</span>
             </button>
           </li>
         ))}

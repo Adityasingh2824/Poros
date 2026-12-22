@@ -49,6 +49,10 @@ export async function seed(db: Db, key: Buffer) {
         )
       ).rows[0].id;
       await q.query("insert into profiles (account_id) values ($1) on conflict do nothing", [ids[k]]);
+      if (!staff) await q.query(
+        "insert into alert_preferences(account_id,verified_email) values ($1,$2) on conflict(account_id) do update set verified_email=$2",
+        [ids[k], p.email],
+      );
     }
     const existing = (await q.query<{ n: string }>("select count(*)::text n from trips")).rows[0];
     if (+existing.n > 0) return { ids, trips: null };

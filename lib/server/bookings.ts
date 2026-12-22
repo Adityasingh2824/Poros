@@ -33,6 +33,7 @@ import {
   type SupplierRequest,
 } from "./suppliers.ts";
 import { Denied, lockTripChanges } from "./trips.ts";
+import { watch } from "./watch.ts";
 
 // Travel bookings. A purchase needs, at the moment it is sent: the current
 // offer, a current yes from every traveler (direct, or a permission that covers
@@ -264,6 +265,7 @@ export function coverFor(o: Order, t: Party, perms: Granted[], organizers: strin
 const tokenFor = (s: Shop, o: Pick<Order, "id" | "attempt" | "offer" | "payer_id">, party: Pick<Party, "account_id" | "share_minor">[]) =>
   fingerprint(s.cfg, ["booking", o.id, o.attempt, offerTerms(o.offer), o.payer_id, party.map((p) => [p.account_id, p.share_minor]).sort()]);
 async function retoken(q: Q, s: Shop, o: Order) {
+  await watch(q, "supplier", o.trip_id, o.id, o.attempt);
   const party = await partyOf(q, o.id);
   o.token = tokenFor(s, o, party);
   o.payer_token = null;
@@ -469,6 +471,7 @@ async function prepare(
     }
     await q.query("insert into booking_requests(id,order_id,kind,digest) values ($1,$2,$3,$4)", [operation, id, kind, o.token]);
     await q.query("update booking_orders set state=$2, reason=null where id=$1", [id, kind === "redirect" ? "redirected" : "unconfirmed"]);
+    await watch(q, "supplier", trip, id, o.attempt);
     if (kind !== "redirect") await enqueue(q, "booking.check", { booking: id }, "check:" + operation, 120);
     await note(q, trip, involved(o, party), actor, kind === "redirect" ? "Opened the supplier’s checkout" : kind === "hold" ? "Asked for a hold" : "Sent the booking request", { booking: id });
     return {
@@ -658,6 +661,7 @@ async function ingest(q: Q, s: Shop, o: Order, e: Envelope) {
     }
   }
   await q.query("update booking_messages set effect=$2 where id=$1", [fresh.id, effect]);
+  if (effect === "applied" || effect === "conflict") await watch(q, "supplier", o.trip_id, o.id, o.attempt, { at: m.at });
   if (effect !== "noted") await note(q, o.trip_id, people, null, "Supplier update · " + m.kind.replace("_", " "), { booking: o.id, effect });
   return true;
 }

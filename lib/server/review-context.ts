@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { watch } from "./watch.ts";
 import { fieldMap, sideVisit, populate, type Kind, type Answers } from "../visa/maps.ts";
 import { asActor, elevate, type Q, type Actor } from "./db.ts";
 import { quote, journeyFor, currentOrder, allocations, replacementFor, type Commerce } from "./offers.ts";
@@ -32,6 +33,7 @@ export type State = {
   changed: string[];
   resolved?: boolean;
   private?: boolean;
+  keptRevision?: number;
   delay?: string;
   reviewed?: boolean;
   // A booked or cancelled stay the traveler hasn't checked against this draft.
@@ -50,7 +52,9 @@ export type Application = {
 export const validId = (s: string) => /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/.test(s);
 export const unavailable = () => new Denied("Application unavailable.");
 export const stale = () => new Denied("Something changed. Refresh the case and check the current version.");
-export async function audit(q: Q, c: Application, actor: Actor | null, action: string, refs: object = {}) {
+export async function audit(q: Q, c: Application, actor: Actor | null, action: string, refs: object = {}, at?: string) {
+  if ("filing" in refs || "followup" in refs || "route" in refs)
+    await watch(q, "visa", c.trip_id, c.id, c.version, {at});
   await q.query(
     `insert into events(actor_id,actor_role,case_id,private_to,action,refs) values ($1,$2,$3,$4,$5,$6)`,
     [
@@ -106,6 +110,7 @@ export async function saveCase(q: Q, c: Application, actor: Actor | null, action
     [c.id, c.state.edition, c.version, next],
   );
   await q.query("update case_states set state=$2 where case_id=$1", [c.id, JSON.stringify(c.state)]);
+  await watch(q, "visa", c.trip_id, c.id, c.version);
   await audit(q, c, actor, action, refs);
 }
 export async function staffCheck(q: Q, actor: Actor) {

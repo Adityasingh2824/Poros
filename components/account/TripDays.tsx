@@ -8,10 +8,11 @@ import { AudioGuide, Companion } from "../Companion";
 import { DayBook, DayMap } from "../DayBook";
 import { openPlan, usePlanTab } from "../planTab";
 import { usePlan } from "../PlanStore";
+import { inboxAction } from "@/app/inbox/actions";
 
 // The signed-in day view. It opens on today during the trip and on day 1 before it.
-export function TripDays() {
-  const { plan, trip, day } = usePlan();
+export function TripDays({id}:{id:string}) {
+  const { plan, trip, day, sandbox, busy } = usePlan();
   const [active, focus] = useState("");
   const [tab, setTab] = usePlanTab("day-plan");
   const d = sampleFor(calendar(trip, plan.settings)[day].at);
@@ -27,6 +28,15 @@ export function TripDays() {
           <Companion open={openPlan} />
         </section>
         {story && <AudioGuide story={story} key={story.title} />}
+        {sandbox && <form action={inboxAction} className="acct-card">
+          <h2>Test a rain alert</h2>
+          <p>Simulate morning rain on day {day+1}. The worker checks for a flexible outdoor stop and a free afternoon slot. Fixed stops stay in place.</p>
+          {!plan.rev && <p className="acct-fine">Save a day plan edit first.</p>}
+          <input type="hidden" name="id" value={id} />
+          <input type="hidden" name="version" value={plan.rev} />
+          <input type="hidden" name="day" value={day} />
+          <button className="btn small secondary" name="action" value="rain" disabled={!plan.rev || busy}>Simulate rain</button>
+        </form>}
       </div>
     </div>
   );

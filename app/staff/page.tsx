@@ -11,6 +11,7 @@ import "../reviews.css";
 import { FilingQueue, ReviewQueue } from "@/components/account/ReviewDesk";
 import { reviewQueue } from "@/lib/server/specialists";
 import { filingQueue } from "@/lib/server/filing-desk";
+import { operations } from "@/lib/server/inbox";
 
 export const metadata: Metadata = { title: "Work queue — Poros", robots: { index: false } };
 const country = (c: string) => countryByCode(c)?.name ?? c;
@@ -26,6 +27,7 @@ export default async function Page({ searchParams }: PageProps<"/staff">) {
   const items = await reviewQueue(s, actor);
   const shell = { actor, testMode: s.cfg.testMode, notice: one(q.notice), error: one(q.error), wide: true };
   if (actor.staffRole === "coordinator") {
+    const flags = await operations(s, actor);
     const { cases, specialists } = await coordinatorQueue(s, actor);
     const filings = (await filingQueue(s, actor)).map((f) => ({ ...f, place: country(f.destination) }));
     return (
@@ -37,6 +39,16 @@ export default async function Page({ searchParams }: PageProps<"/staff">) {
             You see each application’s status and the kind of issue, never its documents or answers.
           </p>
         </div>
+        {flags.length>0 && <section className="acct-card">
+          <h2>Follow up with travelers</h2>
+          <ul className="acct-list">{flags.map(f=><li key={f.id}>
+            <strong>{f.traveler || "Traveler"}</strong> · {[
+              f.failed && "Urgent delivery failed",
+              f.late && "Deadline missed",
+              f.missing && "Reviewer unavailable",
+            ].filter(Boolean).join(" · ")}{f.due_at && " · "+f.due_at.toUTCString()} · Task {f.id.slice(0,8)}
+          </li>)}</ul>
+        </section>}
         <ReviewQueue items={items} coordinator />
         <FilingQueue items={filings} />
         {cases.length > 0 && (
@@ -91,7 +103,7 @@ export default async function Page({ searchParams }: PageProps<"/staff">) {
             </table>
           </div>
         )}
-        {cases.length === 0 && !items.length && !filings.length && <p className="muted">Nothing is waiting.</p>}
+        {cases.length === 0 && !items.length && !filings.length && !flags.length && <p className="muted">Nothing is waiting.</p>}
       </Shell>
     );
   }

@@ -485,6 +485,13 @@ test("a confirmed ticket survives a sold-out hotel", async () => {
   const flight = await t.book("kite-flex");
   const hotel = await t.book("harbor-house", undefined, { rehearsal: "sold_out" });
   assert.equal(hotel.state, "sold_out");
+  await drain();
+  for (const actor of [t.lea, t.ines]) {
+    const notices = (await db.query(
+      "select stage from inbox_tasks where trip_id=$1 and account_id=$2 order by stage", [t.trip, actor.accountId],
+    )).rows;
+    assert.deepEqual(notices.map(n=>n.stage), ["sold_out", "ticketed"]);
+  }
   const v = await t.view();
   assert.equal(v.bookings.find((b) => b.id === flight.id).state, "ticketed");
   assert.equal(v.budget.booked, 116000);
@@ -593,6 +600,9 @@ test("specialists and outsiders see no bookings, and suppliers get names only", 
   // Another traveler isn't told about a booking they're not part of.
   const solo = await t.book("harbor-house", [t.key.lea]);
   const ines = await t.view(t.ines);
+  await drain();
+  assert.deepEqual((await db.query("select account_id from inbox_tasks where issue=$1",["booking:"+solo.id])).rows,
+    [{account_id:t.lea.accountId}]);
   assert.ok(!ines.bookings.some((b) => b.id === solo.id));
   assert.equal(ines.budget.booked, 116000);
   const events = await asActor(db, t.ines, (q) => q.query("select refs from events"));

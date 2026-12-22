@@ -280,6 +280,7 @@ export async function changeApplication(s: Desk, actor: Actor, id: string, versi
           if (!terms || terms.token !== cmd.value || !state.issue) throw stale();
           if (cmd.action === "keep") {
             state.private = true;
+            state.keptRevision = c.version + 1;
             return saveCase(q, c, actor, "Kept this version private");
           }
           if (cmd.action === "quote") {

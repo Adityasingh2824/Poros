@@ -372,6 +372,10 @@ test("an authority request reopens one task, and the filed record never changes"
   await addFollowUpFile(s, t.ines, t.id, task.id, "passport");
   assert.equal((await t.view()).current.followups[0].token, null); // Still being scanned.
   await drain();
+  const issue = "response:" + task.id;
+  assert.equal(await count("inbox_tasks where issue=$1", issue), 1);
+  assert.deepEqual(await one("select account_id,title,approved_at from inbox_tasks where issue=$1", issue),
+    {account_id:t.ines.accountId,title:"Waiting for your approval",approved_at:null});
   const old = (await t.view()).current.followups[0];
   assert.equal(old.file.version, 2);
   // A newer file needs a newer approval.
@@ -381,6 +385,8 @@ test("an authority request reopens one task, and the filed record never changes"
   const ready = (await t.view()).current.followups[0];
   await assert.rejects(sendFollowUp(s, t.ada, t.id, task.id, ready.token), Denied);
   await sendFollowUp(s, t.ines, t.id, task.id, ready.token);
+  await drain();
+  assert.equal(await count("inbox_tasks where issue=$1 and approved_at is not null and resolved_at is not null", issue), 1);
   v = await t.view();
   assert.equal(v.current.state, "filed");
   assert.deepEqual(v.current.followups[0].sent, { kind: "identity", version: 3 });

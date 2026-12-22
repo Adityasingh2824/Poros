@@ -1,6 +1,7 @@
 import { asActor, elevate, type Actor, type Q } from "./db.ts";
 import { Denied } from "./trips.ts";
 import { checkedBytes, filesFor } from "./documents.ts";
+import { watch } from "./watch.ts";
 import {
   audit,
   endAssignment,
@@ -112,8 +113,10 @@ export async function specialistView(s: Desk, actor: Actor, id: string) {
       const bytes = await checkedBytes(s.store, f);
       if (bytes) files.push({ id: f.id, version: f.version, kind: f.kind, text: bytes.toString("utf8") });
     }
-    if (files.length)
-      await audit(q, c, actor, "Opened approved evidence", { assignment: a.id, documents: files.map((f) => f.id) });
+    if (files.length) {
+      await audit(q, c, actor, "Opened approved evidence", { assignment: a.id, openedRevision: a.shared_revision, documents: files.map((f) => f.id) });
+      if (a.shared_revision===c.version) await watch(q,"visa",c.trip_id,c.id,c.version);
+    }
     return {
       id,
       name: r.journey.to!.name,

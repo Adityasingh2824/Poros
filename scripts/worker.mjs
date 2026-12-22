@@ -18,6 +18,7 @@ const { config, ready } = await import("../lib/server/config.ts");
 const { pgDb } = await import("../lib/server/db.ts");
 const { localStore } = await import("../lib/server/storage.ts");
 const { runOnce, scheduleSweep } = await import("../lib/server/jobs.ts");
+const { scheduleMonitoring } = await import("../lib/server/assistance.ts");
 const { logEvent } = await import("../lib/server/log.ts");
 
 const cfg = config();
@@ -34,7 +35,12 @@ process.on("SIGINT", () => (stopping = true));
 process.on("SIGTERM", () => (stopping = true));
 logEvent("worker.start", { worker });
 let lastSweep = 0;
+let lastMonitor = 0;
 while (!stopping) {
+  if (Date.now() - lastMonitor > 300_000) {
+    await scheduleMonitoring(ctx).catch(() => logEvent("monitor.error", { worker }));
+    lastMonitor = Date.now();
+  }
   if (Date.now() - lastSweep > 3600_000) {
     await scheduleSweep(ctx).catch(() => {});
     lastSweep = Date.now();

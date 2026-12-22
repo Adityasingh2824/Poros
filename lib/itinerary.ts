@@ -492,7 +492,8 @@ export function apply(plan: Itinerary, op: Op, ctx: Ctx): Outcome {
     for (const n of new Set([...c.before, ...c.after].map((i) => i.day))) {
       if (!now[n]) continue;
       const r = settle(items.filter((i) => i.day === n), now[n], ctx);
-      if (r.dropped.some((i) => i.kind !== "open"))
+      // Undo must never reflow a later edit or silently choose a different time.
+      if (r.dropped.length || r.items.some((i) => i.start !== items.find((x) => x.id === i.id)?.start))
         return fail("The earlier plan no longer fits around your later changes.");
       items = [...items.filter((i) => i.day !== n), ...r.items];
     }
@@ -546,6 +547,19 @@ export function apply(plan: Itinerary, op: Op, ctx: Ctx): Outcome {
     ...(settled ? {} : { settings: { before: plan.settings, after: settings } }),
     ...(op.type === "undo" ? { undone: true } : {}),
   };
+  // Keep a live rain adjustment reachable from the inbox even after twelve
+  // unrelated edits. Retain at most one such adjustment per trip day.
+  const history = [change, ...plan.changes.map((c) => (c.id === undone ? { ...c, undone: true } : c))];
+  const rainDays = new Set<number>();
+  const changes = history.filter((c, index) => {
+    const stop = c.after[0];
+    if (c.id.startsWith("rain-") && !c.undone && stop && !rainDays.has(stop.day)
+      && items.some((i) => same(i, stop))) {
+      rainDays.add(stop.day);
+      return true;
+    }
+    return index < 12;
+  });
   return {
     text,
     plan: {
@@ -553,7 +567,7 @@ export function apply(plan: Itinerary, op: Op, ctx: Ctx): Outcome {
       basis: op.type === "rebuild" || !plan.rev ? basisOf(ctx.trip) : plan.basis,
       settings,
       items,
-      changes: [change, ...plan.changes.map((c) => (c.id === undone ? { ...c, undone: true } : c))].slice(0, 12),
+      changes,
       ops: [op.id, ...plan.ops].slice(0, 60),
     },
   };

@@ -340,7 +340,7 @@ async function ingest(q: Q, s: Desk, c: Application, f: Filing, e: Envelope) {
      values ($1,$2,$3,$4,$5,$6,$7)`,
     [f.id, m.provider, m.event, m.kind, effect, e.payload, m.at],
   );
-  await audit(q, c, null, label(m, effect), { filing: f.id, event: m.event });
+  await audit(q, c, null, label(m, effect), { filing: f.id, event: m.event }, m.at);
   return effect;
 }
 export function label(m: Message, effect: string) {

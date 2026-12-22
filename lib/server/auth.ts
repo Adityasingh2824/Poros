@@ -67,6 +67,11 @@ export async function verifySignIn(db: Db, linkToken: string, userAgent = ""): P
       await q.query("insert into profiles (account_id) values ($1) on conflict do nothing", [acct.id]);
     }
     const staff = !!acct.staff_role;
+    if (!staff)
+      await q.query(
+        "insert into alert_preferences(account_id,verified_email) values ($1,$2) on conflict(account_id) do update set verified_email=$2",
+        [acct.id, email],
+      );
     const t = token();
     const r = await q.query<{ expires_at: Date }>(
       `insert into sessions (account_id, token_hash, level, expires_at)
